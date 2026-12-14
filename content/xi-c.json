@@ -1,0 +1,168 @@
+{
+  "subject": "routing-switching-wan",
+  "materials": [
+    {
+      "id": "rs-switching",
+      "title": "Switching, tabel MAC, dan VLAN",
+      "content": "Tujuan belajar: kamu mampu menjelaskan cara switch membangun tabel MAC, peran STP, serta mengonfigurasi VLAN dengan port access dan trunk pada Cisco IOS dan MikroTik.\n\n## Cara switch belajar alamat MAC\n\nSwitch bekerja di lapisan Data Link dan meneruskan frame berdasarkan alamat MAC. Tabel MAC (disebut juga tabel CAM atau forwarding table) dibangun otomatis lewat empat perilaku:\n\n- Learning: setiap frame masuk dibaca MAC sumbernya, lalu dicatat bersama nomor port tempat frame datang.\n- Flooding: jika MAC tujuan belum ada di tabel (unknown unicast), atau frame berupa broadcast seperti ARP request, frame dikirim ke semua port aktif dalam VLAN yang sama kecuali port asalnya.\n- Forwarding: jika MAC tujuan sudah ada di tabel, frame hanya dikirim ke port yang tercatat.\n- Filtering: jika tujuan ternyata berada di port yang sama dengan asal frame, frame dibuang dan tidak diteruskan.\n\nEntri yang lama tidak dipakai akan dihapus (aging), sehingga tabel tetap segar. Di Cisco IOS, tabelnya dilihat dengan `show mac address-table`. Tabel disimpan per VLAN, jadi MAC yang sama bisa muncul di VLAN berbeda.\n\n## STP singkat\n\nJika switch dihubungkan melingkar demi redundansi, frame broadcast bisa berputar tanpa henti (loop). Spanning Tree Protocol (IEEE 802.1D) mencegahnya. Switch bertukar pesan BPDU, memilih satu root bridge (yang ber-bridge ID terendah, yaitu gabungan prioritas dan MAC), lalu memblokir port yang membentuk loop. Port 802.1D melewati status blocking, listening, learning, lalu forwarding, sehingga pemulihan setelah perubahan topologi memakan sekitar 30 detik. Versi lebih cepat adalah Rapid STP (RSTP).\n\n## VLAN dan IEEE 802.1Q\n\nVLAN memecah satu switch fisik menjadi beberapa domain broadcast logis, misalnya VLAN 10 untuk guru dan VLAN 20 untuk siswa. Antar-VLAN hanya bisa berkomunikasi lewat router (atau switch layer 3).\n\n- Port access: milik satu VLAN, frame keluar-masuk tanpa tag. Dipakai untuk PC dan printer.\n- Port trunk: membawa banyak VLAN sekaligus. Setiap frame diberi tag 802.1Q yang memuat VLAN ID (1 sampai 4094).\n- Native VLAN: satu-satunya VLAN yang melintas tanpa tag di trunk. Bawaan Cisco adalah VLAN 1, dan kedua ujung trunk harus sepakat. Praktik aman: jangan pakai VLAN 1 untuk lalu lintas pengguna.\n\n## Konfigurasi Cisco IOS\n\n```\nvlan 10\n name GURU\nvlan 20\n name SISWA\ninterface GigabitEthernet0/1\n switchport mode trunk\n switchport trunk native vlan 99\ninterface FastEthernet0/2\n switchport mode access\n switchport access vlan 10\n```\n\nPada switch lama, perintah `switchport trunk encapsulation dot1q` perlu ditulis sebelum `switchport mode trunk`; perangkat IOS XE baru hanya mendukung 802.1Q. Buat VLAN lebih dulu: port yang diberi VLAN yang belum ada akan mati. Verifikasi dengan `show vlan` dan `show interfaces trunk`.\n\n## Konfigurasi MikroTik (bridge VLAN filtering)\n\nContoh: ether1 sebagai trunk, ether2 untuk VLAN 20, ether3 untuk VLAN 30.\n\n```\n/interface bridge\nadd name=bridge1\n/interface bridge port\nadd bridge=bridge1 interface=ether1\nadd bridge=bridge1 interface=ether2 pvid=20\nadd bridge=bridge1 interface=ether3 pvid=30\n/interface bridge vlan\nadd bridge=bridge1 tagged=ether1 untagged=ether2 vlan-ids=20\nadd bridge=bridge1 tagged=ether1 untagged=ether3 vlan-ids=30\n/interface bridge set bridge1 vlan-filtering=yes\n```\n\nAktifkan `vlan-filtering` paling akhir dan lakukan dari port yang tidak ikut dalam bridge, karena salah konfigurasi bisa memutus aksesmu ke router.\n\n## Ringkas\n\n- Switch belajar MAC sumber (learning), membanjiri tujuan tak dikenal (flooding), meneruskan ke satu port (forwarding), dan membuang frame yang tujuannya satu port dengan asal (filtering).\n- STP memilih root bridge dan memblokir port tertentu agar tidak terjadi loop.\n- VLAN memisahkan broadcast domain; antar-VLAN perlu routing.\n- Port access tanpa tag, port trunk membawa tag 802.1Q, native VLAN tidak diberi tag.\n- Cisco memakai `switchport mode access/trunk`, MikroTik memakai bridge dengan `pvid` dan tabel `bridge vlan`.",
+      "sources": [
+        {
+          "title": "Cisco: cara kerja forwarding switch",
+          "url": "https://www.cisco.com/c/en/us/support/docs/switches/catalyst-6000-series-switches/23563-143.html"
+        },
+        {
+          "title": "Cisco: dasar Spanning Tree Protocol",
+          "url": "https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/24062-146.html"
+        },
+        {
+          "title": "Cisco: konfigurasi trunk dan access port",
+          "url": "https://www.cisco.com/c/en/us/support/docs/switches/catalyst-6000-series-switches/10599-88.html"
+        },
+        {
+          "title": "NetworkLessons: 802.1Q native VLAN",
+          "url": "https://networklessons.com/switching/802-1q-native-vlan-cisco-ios-switch"
+        },
+        {
+          "title": "MikroTik: Bridge VLAN Table",
+          "url": "https://help.mikrotik.com/docs/spaces/ROS/pages/28606465/Bridge+VLAN+Table"
+        }
+      ]
+    },
+    {
+      "id": "rs-routing-statik",
+      "title": "Routing statis dan default route",
+      "scene": "packet",
+      "content": "Tujuan belajar: kamu mampu membaca tabel routing, menjelaskan longest prefix match dan administrative distance, serta membuat route statis dan default route di Linux, Cisco IOS, dan MikroTik.\n\n## Tabel routing\n\nRouter meneruskan paket berdasarkan alamat IP tujuan dengan melihat tabel routing. Tiap entri berisi prefix tujuan, next hop (alamat router berikutnya) atau interface keluar, serta metrik atau distance. Ada tiga sumber entri: connected (jaringan yang langsung terpasang pada interface), static (diketik manual), dan dinamis (dipelajari lewat protokol seperti RIP atau OSPF).\n\n## Longest prefix match\n\nJika beberapa entri cocok dengan alamat tujuan, router memilih yang prefix-nya paling panjang (paling spesifik). Misalkan tabel berisi 192.168.20.0/24, 192.168.0.0/16, dan 0.0.0.0/0. Paket ke 192.168.20.5 memakai entri /24, paket ke 192.168.77.9 memakai /16, dan paket ke 203.0.113.10 jatuh ke default route 0.0.0.0/0 yang cocok dengan semua alamat.\n\n## Administrative distance\n\nBila beberapa sumber menawarkan prefix yang sama persis, router memilih sumber dengan administrative distance (AD) terendah. Nilai bawaan Cisco: connected 0, static 1, OSPF 110, RIP 120. RouterOS juga menampilkan connected 0 dan static 1. Karena static bernilai 1, ia mengalahkan route dinamis. Kamu bisa membuat floating static route sebagai cadangan dengan memberi distance lebih besar, misalnya 200, sehingga baru dipakai ketika route dinamis hilang.\n\n## Kasus: dua router, tiga jaringan\n\nJaringan A (192.168.10.0/24) berada di belakang R1. Jaringan B (192.168.20.0/24) di belakang R2. Keduanya dihubungkan jaringan penghubung 10.0.0.0/30 (R1 = 10.0.0.1, R2 = 10.0.0.2). Router hanya mengenal jaringan connected, jadi R1 perlu diberi tahu cara ke B, dan R2 cara ke A. PC di A memakai gateway R1 (192.168.10.1), PC di B memakai gateway R2 (192.168.20.1).\n\nLinux (sebagai R1, aktifkan forwarding dengan `sysctl -w net.ipv4.ip_forward=1`):\n\n```\nip route add 192.168.20.0/24 via 10.0.0.2\nip route show\n```\n\nCisco IOS pada R1 (dan R2 sebaliknya):\n\n```\nip route 192.168.20.0 255.255.255.0 10.0.0.2\nip route 0.0.0.0 0.0.0.0 10.0.0.2 200\nshow ip route\n```\n\nMikroTik pada R1:\n\n```\n/ip route add dst-address=192.168.20.0/24 gateway=10.0.0.2\n/ip route add gateway=10.0.0.2 distance=200\n```\n\nBaris kedua di tiap contoh adalah default route cadangan; di MikroTik, dst-address boleh dikosongkan atau ditulis 0.0.0.0/0 untuk default route. Di Linux, default route ditulis `ip route add default via 10.0.0.2`, dan nilai `metric` berperan mirip distance.\n\n## Perjalanan paket antar-jaringan\n\nKetika PC di A mengirim paket ke PC di B, PC melihat tujuan bukan satu jaringan dengannya, lalu mengirim ARP untuk menanyakan MAC gateway (R1). Frame ke R1 membawa MAC tujuan R1, sedangkan IP tujuan tetap alamat PC di B. R1 memeriksa tabel, mengurangi TTL sebesar 1, lalu membuat frame baru dengan MAC sumber interface R1 dan MAC tujuan R2. R2 mengulangi hal yang sama ke PC B. Jadi MAC berubah di setiap hop, IP tujuan tetap, dan TTL berkurang tiap router. Jika TTL mencapai 0, paket dibuang.\n\n## Ringkas\n\n- Router memilih route dengan prefix terpanjang; 0.0.0.0/0 adalah default route.\n- Administrative distance menentukan sumber route yang dipercaya; static (1) lebih kuat dari OSPF (110) dan RIP (120).\n- Route statis harus dibuat di kedua arah agar komunikasi dua arah berhasil.\n- Perintah: `ip route add` (Linux), `ip route` (Cisco IOS), `/ip route add` (MikroTik).\n- Antar-hop MAC berubah, IP tujuan tetap, TTL turun satu.",
+      "sources": [
+        {
+          "title": "man7: ip-route(8)",
+          "url": "https://man7.org/linux/man-pages/man8/ip-route.8.html"
+        },
+        {
+          "title": "Cisco: perintah ip route",
+          "url": "https://www.cisco.com/E-Learning/bulk/public/tac/cim/cib/using_cisco_ios_software/cmdrefs/ip_route.htm"
+        },
+        {
+          "title": "Cisco: administrative distance",
+          "url": "https://www.cisco.com/c/en/us/support/docs/ip/border-gateway-protocol-bgp/15986-admin-distance.html"
+        },
+        {
+          "title": "MikroTik: IP Routing",
+          "url": "https://help.mikrotik.com/docs/spaces/ROS/pages/328084/IP+Routing"
+        }
+      ]
+    },
+    {
+      "id": "rs-routing-dinamis",
+      "title": "Routing dinamis: RIP dan OSPF",
+      "content": "Tujuan belajar: kamu mampu membedakan distance vector dan link state, serta mengonfigurasi dasar RIPv2 dan OSPF satu area di Cisco IOS.\n\n## Mengapa routing dinamis\n\nRoute statis cukup untuk jaringan kecil, tetapi melelahkan dan tidak bereaksi ketika link putus. Pada routing dinamis, router saling bertukar informasi lewat protokol sehingga tabel routing terisi otomatis dan menyesuaikan diri saat topologi berubah.\n\n## Distance vector dan link state\n\nDistance vector: tiap router hanya mengetahui jarak (metrik) dan arah (next hop) menuju suatu jaringan, berdasarkan kabar dari tetangganya. Kabar itu dikirim berkala. Contohnya RIP. Cara ini sederhana tetapi konvergensinya lambat.\n\nLink state: tiap router menyebarkan status link-nya, sehingga semua router dalam satu area memiliki peta topologi yang sama (link-state database). Lalu masing-masing menjalankan algoritma SPF (Dijkstra) untuk menghitung jalur terbaik. Contohnya OSPF. Cara ini lebih cepat bereaksi dan lebih hemat bandwidth untuk jaringan besar, tetapi memakai CPU dan memori lebih banyak.\n\n## RIPv2\n\nMetrik RIP adalah jumlah hop. Nilai sah 1 sampai 15, sedangkan 16 berarti tidak terjangkau, sehingga RIP hanya cocok untuk jaringan kecil. Router mengirim update penuh tiap 30 detik. Route yang tidak diperbarui selama 180 detik dianggap kedaluwarsa, lalu ditahan 120 detik sebelum dihapus. RIPv2 memakai UDP port 520 dan mengirim ke multicast 224.0.0.9, serta membawa subnet mask (mendukung VLSM).\n\n```\nrouter rip\n version 2\n network 192.168.10.0\n network 10.0.0.0\n no auto-summary\n```\n\nPerintah `network` menentukan interface mana yang ikut RIP. Periksa dengan `show ip protocols` dan `show ip route`.\n\n## OSPF\n\nOSPF (versi 2 untuk IPv4, RFC 2328) berjalan langsung di atas IP dengan nomor protokol 89. Konsep pentingnya:\n\n- Area: jaringan dibagi menjadi area. Area 0 (backbone, ditulis juga 0.0.0.0) wajib ada dan area lain terhubung kepadanya.\n- Cost: metrik OSPF, umumnya diturunkan dari bandwidth interface; link yang lebih cepat bernilai lebih kecil. Jalur dengan total cost terkecil dipilih.\n- Neighbor: router menemukan tetangga lewat paket Hello yang dikirim ke multicast 224.0.0.5 (semua router OSPF). Alamat 224.0.0.6 dipakai untuk menghubungi DR dan BDR (designated router) pada segmen multi-akses seperti Ethernet.\n- SPF: setelah database sinkron, tiap router menghitung pohon jalur terpendek dengan dirinya sebagai akar.\n\n```\nrouter ospf 1\n router-id 1.1.1.1\n network 192.168.10.0 0.0.0.255 area 0\n network 10.0.0.0 0.0.0.3 area 0\ninterface GigabitEthernet0/0\n ip ospf cost 10\n```\n\nProcess ID (1) hanya bermakna lokal. Mask di perintah `network` ditulis sebagai wildcard (kebalikan subnet mask). Verifikasi dengan `show ip ospf neighbor`, `show ip route ospf`, dan `show ip ospf interface`. Di Cisco, OSPF punya AD 110 dan RIP 120, sehingga jika keduanya menawarkan route yang sama, OSPF yang dipakai.\n\n## BGP sekilas\n\nBorder Gateway Protocol (BGP) adalah protokol routing antar-organisasi di Internet. Setiap organisasi yang memiliki kebijakan routing sendiri disebut autonomous system (AS) dan diidentifikasi nomor AS. BGP tidak mengejar jalur tercepat saja, melainkan memilih jalur berdasarkan atribut dan kebijakan, misalnya kesepakatan antar-ISP. RIP dan OSPF disebut IGP karena dipakai di dalam satu AS, sedangkan BGP adalah EGP. Di Cisco, eBGP punya AD 20 dan iBGP 200.\n\n## Ringkas\n\n- Distance vector (RIP) bertukar tabel dengan tetangga; link state (OSPF) menyebar status link lalu menghitung SPF.\n- RIPv2: maksimum 15 hop, update 30 detik, multicast 224.0.0.9.\n- OSPF: area 0 sebagai backbone, metrik cost, Hello ke 224.0.0.5, DR/BDR ke 224.0.0.6.\n- Konfigurasi dasar memakai `router rip` atau `router ospf` beserta perintah `network`.\n- BGP menghubungkan autonomous system di Internet berdasarkan kebijakan.",
+      "sources": [
+        {
+          "title": "RFC 2453: RIP Version 2",
+          "url": "https://www.rfc-editor.org/rfc/rfc2453.txt"
+        },
+        {
+          "title": "RFC 2328: OSPF Version 2",
+          "url": "https://www.rfc-editor.org/rfc/rfc2328.txt"
+        },
+        {
+          "title": "IANA: alamat multicast IPv4",
+          "url": "https://www.iana.org/assignments/multicast-addresses/multicast-addresses.xhtml"
+        },
+        {
+          "title": "Cisco: konfigurasi RIP",
+          "url": "https://www.cisco.com/en/US/docs/ios-xml/ios/iproute_rip/configuration/15-0sy/irr-cfg-info-prot.html"
+        },
+        {
+          "title": "Cisco: administrative distance",
+          "url": "https://www.cisco.com/c/en/us/support/docs/ip/border-gateway-protocol-bgp/15986-admin-distance.html"
+        }
+      ]
+    },
+    {
+      "id": "rs-nat",
+      "title": "NAT dan PAT",
+      "content": "Tujuan belajar: kamu mampu menjelaskan cara kerja NAT dan PAT, membedakan SNAT/masquerade dengan DNAT/port forwarding, serta mengonfigurasinya di Linux dan MikroTik.\n\n## Mengapa NAT\n\nAlamat privat menurut RFC 1918 (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) tidak dirutekan di Internet. Agar perangkat beralamat privat bisa mengakses Internet, router di tepi jaringan menerjemahkan (Network Address Translation) alamat tersebut menjadi alamat publik. NAT juga menghemat alamat IPv4 karena banyak perangkat berbagi satu IP publik.\n\n## NAT dan PAT\n\nNAT satu-ke-satu menukar satu IP privat dengan satu IP publik. Yang paling umum adalah PAT (Port Address Translation, di Linux disebut NAPT atau masquerading): banyak host berbagi satu IP publik, dan dibedakan lewat nomor port sumber. Contoh: PC 192.168.10.5 port 51000 mengakses web example.com. Router mengubah sumber menjadi 203.0.113.2 port 40001 lalu mencatatnya di tabel NAT (connection tracking). Balasan yang datang ke 203.0.113.2:40001 dicari di tabel, dikembalikan ke 192.168.10.5:51000.\n\n## SNAT, masquerade, DNAT\n\n- SNAT (source NAT): mengubah alamat sumber, dijalankan pada paket keluar. Menetapkan alamat publik secara eksplisit.\n- Masquerade: bentuk SNAT yang memakai alamat interface keluar saat itu. Cocok bila IP publik berubah-ubah (DHCP, PPPoE).\n- DNAT (destination NAT) atau port forwarding: mengubah alamat tujuan paket masuk, sehingga server di jaringan privat bisa diakses dari luar. Contoh: 203.0.113.2:8080 diarahkan ke 192.168.10.20:80.\n\n## Keterbatasan NAT\n\n- Koneksi dari luar ke dalam tidak bisa dimulai tanpa aturan DNAT, sehingga prinsip end-to-end terganggu.\n- Tabel NAT memakan memori, dan setiap koneksi aktif butuh entri.\n- Aplikasi yang menaruh alamat IP di dalam datanya (misalnya protokol tertentu) bisa gagal tanpa helper khusus.\n- NAT bukan firewall. Penolakan koneksi masuk adalah efek samping, bukan pengamanan. Tetap pasang aturan firewall.\n- Jika ISP memakai CGNAT, port forwarding di router rumahmu tidak bisa menembus NAT milik ISP (dibahas di materi WAN).\n\n## Linux dengan nftables\n\nAktifkan forwarding terlebih dahulu: `sysctl -w net.ipv4.ip_forward=1`. Anggap eth0 sebagai sisi publik dan 192.168.10.20 sebagai server web.\n\n```\nnft add table nat\nnft 'add chain nat postrouting { type nat hook postrouting priority 100 ; }'\nnft add rule nat postrouting oifname \"eth0\" masquerade\nnft 'add chain nat prerouting { type nat hook prerouting priority -100 ; }'\nnft add rule nat prerouting iifname \"eth0\" tcp dport 8080 dnat to 192.168.10.20:80\nnft list ruleset\n```\n\nMasquerade hanya valid pada chain bertipe nat di hook postrouting. Setara dengan iptables: `iptables -t nat -A POSTROUTING -o eth0 -j MASQUERADE`. Lihat koneksi yang tercatat dengan `conntrack -L` jika paket conntrack-tools terpasang.\n\n## MikroTik\n\n```\n/ip firewall nat\nadd chain=srcnat action=masquerade out-interface=ether1\nadd chain=dstnat action=dst-nat protocol=tcp dst-address=203.0.113.2 dst-port=8080 to-addresses=192.168.10.20 to-ports=80\n```\n\nAturan dibaca dari atas ke bawah dan yang pertama cocok dipakai. Jika WAN memakai PPPoE atau LTE, isi `out-interface` dengan interface tersebut. Untuk alamat publik tetap, `action=src-nat to-addresses=...` bisa dipakai sebagai ganti masquerade.\n\n## Ringkas\n\n- NAT menerjemahkan alamat privat ke publik; PAT membedakan banyak host dengan nomor port.\n- SNAT/masquerade mengubah sumber paket keluar; DNAT mengubah tujuan paket masuk (port forwarding).\n- Tabel NAT (connection tracking) menyimpan pemetaan agar balasan kembali ke host yang benar.\n- NAT bukan pengganti firewall dan membatasi koneksi masuk.\n- Linux: `nft` chain nat; MikroTik: `/ip firewall nat`.",
+      "sources": [
+        {
+          "title": "MikroTik: NAT",
+          "url": "https://manual.mikrotik.com/docs/firewall-and-quality-of-service/firewall/nat"
+        },
+        {
+          "title": "nftables wiki: NAT",
+          "url": "https://wiki.nftables.org/wiki-nftables/index.php/Performing_Network_Address_Translation_(NAT)"
+        },
+        {
+          "title": "RFC 1918: alamat privat",
+          "url": "https://www.rfc-editor.org/rfc/rfc1918.txt"
+        },
+        {
+          "title": "APNIC: NAT traversal dan CGNAT",
+          "url": "https://blog.apnic.net/2022/05/03/how-nat-traversal-works-concerning-cgnats/"
+        }
+      ]
+    },
+    {
+      "id": "rs-mikrotik",
+      "title": "Dasar MikroTik RouterOS",
+      "content": "Tujuan belajar: kamu mampu mengakses router MikroTik, mengatur alamat IP, DHCP server, NAT, dan route, lalu mencadangkan konfigurasinya. Perintah di sini mengikuti dokumentasi RouterOS v7.\n\n## Mengakses router\n\n- Winbox: aplikasi grafis. Buka tab Neighbors, lalu klik dua kali router yang muncul. Jika router belum punya IP, hubungkan lewat MAC address.\n- WebFig: antarmuka grafis lewat peramban web.\n- SSH dan terminal: CLI lengkap. Login bawaan adalah user `admin`, dengan kata sandi kosong atau yang tertera pada label perangkat. Segera ganti kata sandi dengan `/user set admin password=...`.\n\nDi CLI, menu dipisah garis miring, dan tanda tanya atau Tab menampilkan pilihan. Sintaks lama `/ip address add` dan sintaks v7 `/ip/address/add` sama-sama diterima.\n\n## Skenario: router sebagai gateway internet\n\nTopologi lab: ether1 ke modem atau ISP (WAN), ether2 ke switch LAN 192.168.88.0/24.\n\n1. Lihat interface: `/interface print`.\n2. WAN mendapat alamat dari ISP lewat DHCP client.\n3. LAN diberi IP gateway.\n4. DHCP server membagikan IP ke klien.\n5. NAT masquerade menyamarkan alamat LAN.\n\n```\n/ip dhcp-client add interface=ether1 disabled=no\n/ip address add address=192.168.88.1/24 interface=ether2\n/ip pool add name=dhcp_pool0 ranges=192.168.88.10-192.168.88.254\n/ip dhcp-server network add address=192.168.88.0/24 gateway=192.168.88.1 dns-server=192.168.88.1\n/ip dhcp-server add name=dhcp1 interface=ether2 address-pool=dhcp_pool0 disabled=no\n/ip firewall nat add chain=srcnat out-interface=ether1 action=masquerade\n```\n\nPastikan status DHCP client berubah menjadi bound lewat `/ip dhcp-client print`. Alamat router (192.168.88.1) sengaja tidak dimasukkan ke pool. Alternatifnya, `/ip dhcp-server setup` menanyakan semua nilai tadi secara interaktif setelah interface punya alamat IP. Agar klien bisa meresolusi nama, aktifkan DNS router dengan `/ip dns set allow-remote-requests=yes servers=...`, atau isi dns-server pada jaringan DHCP dengan DNS lain.\n\n## Routing\n\nJika ISP memakai alamat tetap, buat default route manual:\n\n```\n/ip route add dst-address=0.0.0.0/0 gateway=203.0.113.1\n/ip route print\n```\n\nAlamat 203.0.113.1 hanya contoh. Bila WAN memakai DHCP client, default route biasanya dibuat otomatis. Route statis ke jaringan lain ditulis dengan `dst-address` dan `gateway` seperti di materi routing statis. Route connected punya distance 0 dan static 1.\n\n## Backup dan export\n\nAda dua cara mencadangkan konfigurasi:\n\n```\n/system backup save name=router-lab\n/export file=router-lab\n```\n\nBackup (file .backup) berformat biner dan menyalin seluruh konfigurasi; sebaiknya dipulihkan pada perangkat yang sama dan versi RouterOS yang sama, dan diberi kata sandi karena memuat data sensitif. Export (file .rsc) berupa teks perintah yang bisa dibaca, diedit, dan diimpor ke router lain dengan `/import router-lab.rsc`. Secara bawaan export tidak memuat kata sandi dan rahasia; opsi `show-sensitive` menyertakannya, jadi simpan hasilnya dengan hati-hati. Unduh kedua file dari menu Files, lalu simpan di luar router.\n\n## Ringkas\n\n- Router MikroTik diakses lewat Winbox, WebFig, atau SSH; ganti kata sandi bawaan.\n- Router gateway: `/ip address`, DHCP server (pool, network, server), dan NAT srcnat masquerade ke interface WAN.\n- Default route dibuat dengan `/ip route add gateway=...`.\n- `/system backup save` menyimpan salinan biner; `/export` menyimpan konfigurasi teks.\n- Cek hasil dengan `print` pada tiap menu dan uji dengan `ping` dari klien.",
+      "sources": [
+        {
+          "title": "MikroTik: First Time Configuration",
+          "url": "https://manual.mikrotik.com/docs/7.24/getting-started/first-time-configuration/"
+        },
+        {
+          "title": "MikroTik: DHCP Server",
+          "url": "https://manual.mikrotik.com/docs/network-management/dhcp/server"
+        },
+        {
+          "title": "MikroTik: NAT",
+          "url": "https://manual.mikrotik.com/docs/firewall-and-quality-of-service/firewall/nat"
+        },
+        {
+          "title": "MikroTik: Configuration Management (export)",
+          "url": "https://manual.mikrotik.com/docs/getting-started/configuration-management/"
+        },
+        {
+          "title": "MikroTik: Backup",
+          "url": "https://manual.mikrotik.com/docs/7.25/getting-started/configuration-management/backup"
+        },
+        {
+          "title": "MikroTik: IP Routing",
+          "url": "https://help.mikrotik.com/docs/spaces/ROS/pages/328084/IP+Routing"
+        }
+      ]
+    },
+    {
+      "id": "rs-wan",
+      "title": "Teknologi WAN dan akses internet",
+      "content": "Tujuan belajar: kamu mampu membandingkan teknologi WAN dan akses internet yang umum, menjelaskan VPN, MPLS, dan SD-WAN secara garis besar, serta membedakan IP publik dengan CGNAT.\n\n## Apa itu WAN\n\nWAN menghubungkan LAN yang berjauhan, misalnya kantor pusat dengan cabang atau sekolah dengan Internet. Karena melewati area umum, organisasi biasanya menyewa layanan dari penyedia (ISP atau operator telekomunikasi) alih-alih menarik kabel sendiri.\n\n## Teknologi penghubung\n\n- Leased line: sirkuit khusus point-to-point yang disewa dengan kapasitas tetap dan terjamin. Andal tetapi mahal.\n- Metro Ethernet (Carrier Ethernet): operator menyajikan layanan Ethernet biasa kepada pelanggan, sementara teknologi di dalam jaringan operator (misalnya MPLS) tersembunyi. Layanan E-Line menghubungkan dua lokasi seperti satu kabel, E-LAN menghubungkan banyak lokasi seperti satu switch besar, E-Tree cocok untuk pusat dengan cabang.\n- DSL: Internet lewat kabel tembaga telepon yang sudah ada. Kecepatan bergantung pada jarak ke sentral.\n- FTTH/GPON: serat optik sampai rumah. Pada GPON, satu serat dari OLT di sisi operator dibagi oleh splitter pasif ke banyak ONT di pelanggan. Downstream sekitar 2,5 Gbit/s dan upstream sekitar 1,25 Gbit/s, dipakai bersama oleh pelanggan di splitter yang sama. Rasio split umum 1:32.\n- Seluler (4G/5G): akses lewat menara operator. Fleksibel untuk lokasi tanpa kabel atau sebagai link cadangan, tetapi latensi dan kuota bisa menjadi kendala.\n\n## VPN antar kantor\n\nVPN membuat terowongan terenkripsi lewat Internet sehingga dua kantor berkomunikasi seolah satu jaringan privat. Pada VPN site-to-site, router atau firewall di tiap kantor menjadi ujung terowongan, dan alamat LAN kedua kantor harus tidak bertabrakan (misalnya 192.168.10.0/24 dan 192.168.20.0/24). Protokol yang lazim adalah IPsec dan WireGuard. Biayanya jauh lebih murah dari sirkuit sewa, tetapi kualitasnya mengikuti kondisi Internet.\n\n## MPLS pengantar\n\nMPLS (Multiprotocol Label Switching) menempelkan label pada paket. Router di dalam jaringan operator meneruskan paket berdasarkan label, tanpa harus memeriksa header IP di setiap hop, sepanjang jalur (label-switched path) yang sudah ditentukan. Operator sering menjual layanan VPN berbasis MPLS untuk menghubungkan kantor cabang dengan pusat. Kekurangannya: biaya tinggi, penyediaan lambat, dan tidak terenkripsi secara bawaan.\n\n## SD-WAN singkat\n\nSD-WAN adalah WAN yang dikendalikan perangkat lunak. Controller menetapkan kebijakan, perangkat edge di tiap lokasi menjalankannya, dan orchestrator mengelolanya dari satu dasbor. SD-WAN dapat menggabungkan beberapa jenis link (MPLS, broadband, seluler) dan memilih jalur berdasarkan kondisi jaringan saat itu, sehingga sering dipakai menggantikan MPLS yang mahal.\n\n## IP publik dan CGNAT\n\nPelanggan dengan IP publik mendapat alamat yang bisa dijangkau dari Internet, sehingga port forwarding atau server rumahan bisa diakses. Karena IPv4 menipis, banyak ISP memakai CGNAT (Carrier-Grade NAT): ISP menerjemahkan alamat pelanggan sekali lagi dengan NAT, sehingga banyak pelanggan berbagi satu IP publik. IANA mencadangkan blok 100.64.0.0/10 (shared address space) untuk menomori sisi pelanggan pada CGNAT. Tanda bahwa kamu di belakang CGNAT: alamat WAN pada routermu berada di 100.64.0.0/10 atau alamat privat, atau berbeda dari IP yang ditampilkan situs pengecek IP. Dampaknya, port forwarding di routermu tidak efektif karena NAT kedua dikendalikan ISP. Solusinya: minta IP publik ke ISP, pakai VPN atau tunnel ke server yang beralamat publik, atau pakai IPv6 bila tersedia.\n\n## Ringkas\n\n- WAN menghubungkan lokasi berjauhan, umumnya lewat layanan operator.\n- Leased line dan Metro Ethernet memberi link khusus; DSL, FTTH/GPON, dan seluler dipakai untuk akses Internet.\n- VPN menghubungkan kantor lewat terowongan terenkripsi di atas Internet.\n- MPLS meneruskan paket berdasarkan label; SD-WAN mengelola banyak link lewat kebijakan terpusat.\n- CGNAT membuat banyak pelanggan berbagi satu IP publik dan menghalangi koneksi masuk.",
+      "sources": [
+        {
+          "title": "Cisco: memahami teknologi GPON",
+          "url": "https://www.cisco.com/c/en/us/support/docs/switches/catalyst-pon-series/216230-understand-gpon-technology.html"
+        },
+        {
+          "title": "NetworkLessons: pengantar Metro Ethernet",
+          "url": "https://networklessons.com/wan/introduction-to-metro-ethernet"
+        },
+        {
+          "title": "Cloudflare: apa itu MPLS",
+          "url": "https://www.cloudflare.com/learning/network-layer/what-is-mpls"
+        },
+        {
+          "title": "Cloudflare: apa itu SD-WAN",
+          "url": "https://www.cloudflare.com/learning/network-layer/what-is-an-sd-wan/"
+        },
+        {
+          "title": "RFC 6598: shared address space",
+          "url": "https://www.rfc-editor.org/rfc/rfc6598.txt"
+        },
+        {
+          "title": "APNIC: NAT traversal dan CGNAT",
+          "url": "https://blog.apnic.net/2022/05/03/how-nat-traversal-works-concerning-cgnats/"
+        }
+      ]
+    }
+  ]
+}

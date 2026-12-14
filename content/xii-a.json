@@ -1,0 +1,315 @@
+{
+  "subject": "seed-keamanan",
+  "materials": [
+    {
+      "id": "kj-dasar",
+      "title": "Dasar keamanan jaringan",
+      "content": "Tujuan belajar: kamu mampu menjelaskan segitiga CIA, mengenali ancaman umum beserta cara bertahan darinya, dan menerapkan prinsip dasar pertahanan berlapis, hak akses minimum, pembaruan, dan pencadangan.\n\n## Segitiga CIA\n\nKeamanan informasi biasa dijelaskan lewat tiga tujuan yang disebut segitiga CIA:\n\n- Confidentiality (kerahasiaan): data hanya bisa dilihat oleh pihak yang berhak. Alatnya antara lain enkripsi dan pengaturan hak akses.\n- Integrity (integritas): data tetap akurat dan tidak diubah tanpa izin. Alatnya antara lain izin berkas, manajemen identitas, dan jejak audit.\n- Availability (ketersediaan): sistem dan data bisa dipakai saat dibutuhkan. Pembaruan sistem, rencana pemulihan bencana, dan kesinambungan bisnis membantu tujuan ini.\n\nContoh di sekolah: nilai siswa tidak boleh dibaca orang luar (kerahasiaan), tidak boleh diubah diam-diam (integritas), dan harus bisa dibuka guru saat hari pengisian rapor (ketersediaan). Setiap kontrol keamanan sebaiknya kamu tanyakan: tujuan CIA mana yang dilindunginya?\n\n## Ancaman umum dan cara bertahan\n\n- Phishing: pesan palsu (biasanya surel, bisa juga SMS atau telepon) yang membujuk korban menyerahkan kata sandi atau uang. Pertahanan: pelatihan pengguna, filter surel, penyaringan DNS, dan kebiasaan memeriksa alamat pengirim serta tautan sebelum mengklik.\n- Malware: perangkat lunak berbahaya yang dapat mengunci berkas atau mencuri kredensial. Pertahanan: tutup pintu masuknya, yaitu phishing, celah yang belum ditambal, dan akun yang dibajak.\n- Ransomware: malware yang mengenkripsi data lalu meminta tebusan. Membayar tidak menjamin data kembali, jadi pertahanan utamanya adalah pencadangan yang rutin dan teruji.\n- DDoS: membanjiri server atau jaringan dengan lalu lintas sampah hingga layanan tidak bisa melayani pengguna sah. Pertahanan: web application firewall dan layanan mitigasi DDoS yang menyerap serta menyaring lalu lintas.\n- Man-in-the-middle (disebut juga on-path attack): penyerang menempatkan diri di antara dua pihak dan menyadap atau mengubah data. Pertahanan: TLS (HTTPS) yang memverifikasi identitas server, dan tidak mengirim data sensitif lewat Wi-Fi publik.\n- Brute force: menebak kata sandi dengan coba-coba. Pertahanan: kebijakan kata sandi kuat, autentikasi multifaktor (MFA), dan pembatasan jumlah percobaan login.\n\n## Pertahanan berlapis\n\nDefense in depth berarti menggabungkan manusia, teknologi, dan prosedur dalam beberapa lapisan, sehingga ancaman yang lolos dari satu kontrol masih dapat tertangkap kontrol lain. Contohnya: firewall di tepi jaringan, kata sandi plus MFA pada akun, antivirus di komputer, enkripsi data, pemantauan log, dan pelatihan pengguna. Jika satu lapisan gagal, lapisan berikutnya masih melindungi.\n\n## Hak akses minimum\n\nPrinsip least privilege membatasi pengguna dan proses hanya pada akses yang dibutuhkan untuk tugasnya. Siswa tidak perlu hak administrator di komputer lab, dan akun layanan basis data tidak perlu menjadi root. Dengan begitu, jika sebuah akun dibajak, kerusakannya terbatas.\n\n## Pembaruan dan pencadangan\n\nCelah perangkat lunak yang belum ditambal adalah salah satu jalur masuk yang sering dipakai penyerang, jadi pasang pembaruan keamanan secara teratur. Untuk cadangan, ikuti aturan 3-2-1: simpan 3 salinan data penting, pada 2 jenis media penyimpanan berbeda, dengan 1 salinan di lokasi terpisah (off-site). Salinan offline ikut melindungi dari ransomware. Uji juga pemulihan secara berkala, karena cadangan yang tidak pernah dicoba dipulihkan belum tentu berfungsi.\n\n## Ringkas\n\n- CIA: kerahasiaan, integritas, ketersediaan; semua kontrol keamanan melayani salah satunya atau lebih.\n- Ancaman umum (phishing, malware, ransomware, DDoS, man-in-the-middle, brute force) punya pertahanan khas: pelatihan, TLS, MFA, WAF, dan cadangan.\n- Pertahanan berlapis memastikan tidak ada satu kontrol pun yang menjadi satu-satunya penjaga.\n- Least privilege membatasi dampak akun yang dibajak.\n- Tambal sistem secara rutin dan terapkan cadangan 3-2-1 yang diuji pemulihannya.",
+      "sources": [
+        {
+          "title": "Cloudflare: What is information security?",
+          "url": "https://www.cloudflare.com/learning/security/what-is-information-security"
+        },
+        {
+          "title": "Cloudflare: Common cyber attacks",
+          "url": "https://www.cloudflare.com/learning/security/threats/common-cyber-attacks"
+        },
+        {
+          "title": "NIST Glossary: defense in depth",
+          "url": "https://csrc.nist.gov/glossary/term/defense_in_depth"
+        },
+        {
+          "title": "NIST Glossary: least privilege",
+          "url": "https://csrc.nist.gov/Glossary/term/least_privilege"
+        },
+        {
+          "title": "CISA: Back up business data",
+          "url": "https://www.cisa.gov/back-business-data"
+        }
+      ]
+    },
+    {
+      "id": "kj-firewall",
+      "title": "Firewall",
+      "scene": "firewall",
+      "content": "Tujuan belajar: kamu mampu menjelaskan cara kerja firewall stateless dan stateful, menerapkan prinsip default deny, serta membaca contoh aturan pada UFW, nftables, dan MikroTik.\n\n## Apa yang dilakukan firewall\n\nFirewall menyaring lalu lintas jaringan berdasarkan aturan. Firewall generasi awal memutuskan nasib setiap paket secara terpisah, hanya dari alamat IP dan port sumber serta tujuan pada header lapisan jaringan dan transport. Itulah gambaran firewall stateless.\n\nFirewall stateful menyimpan catatan koneksi yang sedang terbuka dan memakainya untuk menilai paket berikutnya. Paket masuk hanya diterima jika cocok dengan balasan dari permintaan keluar yang tercatat, atau memang menuju layanan yang diizinkan. Pada MikroTik, status koneksi itu dikenal sebagai new, established, related, invalid, dan untracked.\n\n## Prinsip default deny\n\nDefault deny berarti semua ditolak kecuali yang secara eksplisit diizinkan. Ini lebih aman daripada daftar larangan karena layanan yang kamu lupakan otomatis tertutup. Urutan aturan juga penting: aturan dibaca dari atas ke bawah, sehingga aturan izin yang lebih dulu cocok akan menang atas aturan tolak di bawahnya.\n\n## Contoh UFW (Ubuntu)\n\nUFW pada instalasi baru dalam keadaan nonaktif; jika aktif, lalu lintas masuk ditolak dan lalu lintas keluar diizinkan. Pada mesin lab milik sendiri, tulis kebijakan dan izinkan SSH sebelum mengaktifkan, karena `ufw enable` bisa memutus koneksi SSH yang sedang berjalan.\n\n```\nsudo ufw default deny incoming\nsudo ufw default allow outgoing\nsudo ufw allow 22/tcp\nsudo ufw enable\nsudo ufw status verbose\n```\n\nLalu, jika server menjalankan web, tambahkan `sudo ufw allow 80/tcp` dan `sudo ufw allow 443/tcp`. Port 23 dan 3389 tidak diberi aturan izin, sehingga tetap ditolak oleh kebijakan default.\n\n## Konsep nftables\n\nnftables adalah kerangka filter paket di Linux. Strukturnya: table berisi chain, chain berisi rule. Base chain dipasang ke hook jalur paket (misalnya input, forward, output) dan punya policy accept atau drop. Contoh dari dokumentasi proyek nftables:\n\n```\nnft add table ip firewall\nnft add chain ip firewall incoming { type filter hook input priority 0 ; policy drop ; }\nnft add rule ip firewall incoming ct state established,related accept\n```\n\nChain bergaya default deny (policy drop) membuang semua paket yang tidak diterima oleh rule. Rule ketiga menerima paket yang termasuk koneksi yang sudah berjalan.\n\n## Firewall MikroTik\n\nRouterOS memakai chain input untuk lalu lintas yang menuju router sendiri, dan chain forward untuk lalu lintas yang melewati router. Konfigurasi bawaan yang didokumentasikan MikroTik pada chain input kira-kira seperti berikut: terima ICMP, terima koneksi established, related, dan untracked, lalu buang semua yang tidak datang dari daftar interface LAN.\n\n```\n/ip firewall filter\nadd action=accept chain=input protocol=icmp\nadd action=accept chain=input connection-state=established,related,untracked\nadd action=drop chain=input in-interface-list=!LAN\n```\n\nPada chain forward, paket berstatus invalid dibuang dan koneksi baru dari WAN yang tidak di-dstnat juga dibuang. Perhatikan urutannya: aturan terima untuk koneksi yang sah diletakkan lebih dulu, lalu pembuangan di bawahnya.\n\n## DMZ\n\nDMZ adalah segmen jaringan perimeter di antara jaringan internal dan eksternal. Server yang harus dijangkau dari luar, misalnya web server, ditempatkan di sana agar pihak luar hanya mendapat akses terbatas dan jaringan internal tetap terlindungi jika server DMZ dibobol.\n\n## Port yang sebaiknya tidak dibuka ke internet\n\n- Telnet (23/TCP, RFC 854): protokol akses jarak jauh lawas; gunakan SSH.\n- RDP (3389/TCP): FBI IC3 menyarankan tidak membiarkan port ini terbuka pada sistem publik tanpa kebutuhan jelas, dan menaruhnya di belakang firewall dengan akses lewat VPN.\n- Prinsip umumnya: buka hanya port layanan yang memang harus publik, dan jangkau layanan manajemen lewat VPN.\n\n## Ringkas\n\n- Stateless menilai paket satu per satu; stateful mengingat koneksi yang terbuka.\n- Terapkan default deny, lalu izinkan hanya layanan yang diperlukan, misalnya 22, 80, dan 443.\n- UFW, nftables, dan MikroTik sama-sama memakai chain dan urutan aturan; letakkan aturan established dan related lebih awal.\n- DMZ memisahkan server publik dari LAN internal.\n- Jangan membuka Telnet dan RDP ke internet; akses lewat VPN.",
+      "sources": [
+        {
+          "title": "Cloudflare: What is a firewall?",
+          "url": "https://www.cloudflare.com/learning/security/glossary/firewall/"
+        },
+        {
+          "title": "Ubuntu Community: UFW",
+          "url": "https://help.ubuntu.com/community/UFW"
+        },
+        {
+          "title": "Ubuntu manpage: ufw(8)",
+          "url": "https://manpages.ubuntu.com/manpages/noble/man8/ufw.8.html"
+        },
+        {
+          "title": "nftables wiki: Quick reference",
+          "url": "https://wiki.nftables.org/wiki-nftables/index.php/Quick_reference-nftables_in_10_minutes"
+        },
+        {
+          "title": "MikroTik: Building Your First Firewall",
+          "url": "https://help.mikrotik.com/docs/spaces/ROS/pages/328513/Building+Your+First+Firewall"
+        },
+        {
+          "title": "MikroTik: Connection Tracking",
+          "url": "https://help.mikrotik.com/docs/display/ROS/Connection+Tracking"
+        },
+        {
+          "title": "NIST Glossary: demilitarized zone",
+          "url": "https://csrc.nist.gov/glossary/term/demilitarized_zone"
+        },
+        {
+          "title": "FBI IC3: RDP exploitation PSA",
+          "url": "https://www.ic3.gov/PSA/2018/PSA180927"
+        },
+        {
+          "title": "IANA: Service Name and Port Number Registry",
+          "url": "https://www.iana.org/assignments/service-names-port-numbers/service-names-port-numbers.xhtml?search=3389"
+        }
+      ]
+    },
+    {
+      "id": "kj-vpn",
+      "title": "VPN",
+      "content": "Tujuan belajar: kamu mampu menjelaskan tujuan VPN, membedakan site-to-site dan remote access, membandingkan IPsec, OpenVPN, dan WireGuard, serta membaca konfigurasi wg0.conf sederhana.\n\n## Tujuan VPN\n\nVPN (Virtual Private Network) membuat terowongan terenkripsi melintasi jaringan yang tidak tepercaya, misalnya internet. Data yang lewat terowongan tidak terbaca oleh pihak di tengah jalan, dan kedua ujung saling mengautentikasi. Dengan VPN, pegawai di luar kantor bisa mengakses sumber daya internal tanpa membuka layanan itu langsung ke internet.\n\n## Site-to-site dan remote access\n\n- Site-to-site: dua jaringan (misalnya kantor pusat dan cabang) dihubungkan oleh dua router atau gateway sehingga seluruh LAN kedua sisi saling terjangkau. Pengguna tidak perlu menjalankan aplikasi VPN.\n- Remote access: satu perangkat (laptop atau ponsel) tersambung ke jaringan kantor lewat gateway. Pada dokumentasi WireGuard di Ubuntu, kasus ini disebut peer-to-site.\n\n## IPsec, OpenVPN, dan WireGuard\n\nIPsec adalah rangkaian protokol yang mengenkripsi paket IP dan memverifikasi asalnya (RFC 4301 menjelaskan arsitekturnya). Pada mode tunnel, antara dua router, header IP asli ikut dienkripsi. Negosiasi kunci (IKE) dimulai di UDP 500; bila ada NAT, komunikasi pindah ke UDP 4500, dan ESP dibungkus di dalamnya.\n\nOpenVPN memakai SSL/TLS dan PKI: CA privat menandatangani sertifikat server dan setiap klien, lalu keduanya saling memeriksa sertifikat. Ia dapat berjalan di UDP atau TCP, dengan port resmi 1194.\n\nWireGuard membungkus paket IP di dalam UDP. Ia memakai kriptografi modern (kerangka Noise, Curve25519, ChaCha20, Poly1305, BLAKE2). Konfigurasinya berupa antarmuka virtual dengan kunci privat dan daftar peer berdasarkan kunci publik.\n\n## Contoh wg0.conf\n\nKunci di bawah hanya placeholder. Buat kunci sendiri dengan perintah berikut di mesin lab milik sendiri.\n\n```\numask 077\nwg genkey | tee privatekey | wg pubkey > publickey\n```\n\nSisi server (disimpan di /etc/wireguard/wg0.conf):\n\n```\n[Interface]\nAddress = 10.8.0.1/24\nListenPort = 51820\nPrivateKey = ISI_DENGAN_KUNCI_PRIVAT_SERVER\n\n[Peer]\nPublicKey = ISI_DENGAN_KUNCI_PUBLIK_KLIEN\nAllowedIPs = 10.8.0.2/32\n```\n\nSisi klien:\n\n```\n[Interface]\nAddress = 10.8.0.2/24\nPrivateKey = ISI_DENGAN_KUNCI_PRIVAT_KLIEN\n\n[Peer]\nPublicKey = ISI_DENGAN_KUNCI_PUBLIK_SERVER\nEndpoint = vpn.example.com:51820\nAllowedIPs = 10.8.0.0/24\nPersistentKeepalive = 25\n```\n\nAktifkan dengan `sudo wg-quick up wg0`. ListenPort adalah port UDP; 51820 hanyalah contoh pada dokumentasi, bukan nilai bawaan yang wajib. AllowedIPs bekerja ganda: saat mengirim, ia memilih peer tujuan; saat menerima, ia menjadi daftar sumber yang boleh diterima. PersistentKeepalive bawaannya mati; nilai 25 detik berguna jika peer berada di belakang NAT atau firewall dan harus bisa dihubungi saat idle.\n\n## Pertimbangan keamanan\n\n- Jaga kunci privat: izin berkas ketat (umask 077) dan jangan dibagikan atau diunggah ke repositori.\n- Kunci publik dipertukarkan lewat jalur terpisah yang tepercaya, mirip kunci SSH.\n- Batasi AllowedIPs seperlunya agar peer hanya menjangkau subnet yang dibutuhkan.\n- Buka hanya port VPN yang dipakai (misalnya UDP 51820) di firewall.\n- Pada OpenVPN, lindungi kunci CA dengan passphrase dan jangan simpan kunci klien di server setelah dibagikan.\n\n## Ringkas\n\n- VPN membuat terowongan terenkripsi dan terautentikasi melewati jaringan tak tepercaya.\n- Site-to-site menyambung dua LAN; remote access menyambung satu perangkat ke LAN.\n- IPsec memakai IKE (UDP 500/4500) dan ESP, OpenVPN memakai TLS dengan port 1194, WireGuard memakai UDP dan kunci publik.\n- wg0.conf berisi bagian Interface dan Peer; AllowedIPs menentukan routing sekaligus ACL.\n- Lindungi kunci privat dan buka port VPN seminimal mungkin.",
+      "sources": [
+        {
+          "title": "WireGuard: Quickstart",
+          "url": "https://www.wireguard.com/quickstart/"
+        },
+        {
+          "title": "WireGuard: Home",
+          "url": "https://www.wireguard.com/"
+        },
+        {
+          "title": "Ubuntu Server: Introduction to WireGuard VPN",
+          "url": "https://ubuntu.com/server/docs/explanation/intro-to/wireguard-vpn/"
+        },
+        {
+          "title": "wg-quick(8) man page",
+          "url": "https://man7.org/linux/man-pages/man8/wg-quick.8.html"
+        },
+        {
+          "title": "Cloudflare: What is IPsec?",
+          "url": "https://www.cloudflare.com/learning/network-layer/what-is-ipsec"
+        },
+        {
+          "title": "Fortinet: IKE ports 500 and 4500",
+          "url": "https://community.fortinet.com/fortigate-3/technical-tip-understanding-ike-negotiation-ports-500-4500-213016"
+        },
+        {
+          "title": "RFC 4301: IP security architecture",
+          "url": "https://www.rfc-editor.org/info/rfc4301"
+        },
+        {
+          "title": "Ubuntu Server: Install OpenVPN",
+          "url": "https://ubuntu.com/server/docs/how-to/security/install-openvpn/"
+        }
+      ]
+    },
+    {
+      "id": "kj-tls",
+      "title": "HTTPS, TLS, dan sertifikat",
+      "content": "Tujuan belajar: kamu mampu menjelaskan bahan dasar kriptografi di balik HTTPS (enkripsi, hash, tanda tangan digital), membaca rantai sertifikat, dan memeriksa sertifikat pada server milikmu sendiri.\n\n## Enkripsi simetris dan asimetris\n\nPada enkripsi simetris, satu kunci yang sama dipakai untuk mengenkripsi dan mendekripsi. Pada enkripsi asimetris, ada sepasang kunci: kunci publik yang boleh dibagikan, dan kunci privat yang disimpan pemiliknya. Data yang dienkripsi dengan kunci publik hanya bisa dibuka dengan kunci privat pasangannya.\n\nPada TLS keduanya dipakai bersama. Sertifikat situs memuat kunci publik, sedangkan kunci privatnya disimpan di server. Saat handshake, kriptografi kunci publik dipakai untuk memverifikasi identitas server dan untuk menyepakati data pembentuk kunci sesi (misalnya lewat RSA atau Diffie-Hellman). Kunci sesi itulah yang kemudian mengenkripsi lalu lintas secara simetris. Kunci sesi dibuat baru tiap sesi, sehingga kunci yang bocor dari satu sesi tidak bisa membuka sesi lain.\n\n## Hash dan tanda tangan digital\n\nFungsi hash menghasilkan nilai ringkasan (digest) dari data. Contoh yang muncul pada dokumentasi OpenSSL adalah sidik jari (fingerprint) sertifikat. Tanda tangan digital dibuat dengan kunci privat penanda tangan, dan siapa pun yang memegang kunci publik pasangannya dapat memverifikasinya. Prosesnya meng-hash data dahulu, baru hasilnya ditandatangani. Jika diterapkan dengan benar, tanda tangan memberi keaslian asal dan keutuhan data. Perlu diingat, tanda tangan sendiri tidak memberi kerahasiaan.\n\n## CA dan rantai sertifikat\n\nCertificate Authority (CA) adalah pihak ketiga tepercaya yang menandatangani sertifikat dengan kunci privatnya sendiri. Browser memeriksa tiga hal: sertifikat belum kedaluwarsa, diterbitkan oleh CA, dan sertifikat leaf yang disajikan server dapat ditelusuri sampai ke sertifikat root yang ada di trust store sistem operasi atau browser. Sertifikat server disebut leaf, di puncak rantai ada root, dan di antaranya biasanya ada sertifikat perantara.\n\n## TLS 1.2 dan TLS 1.3\n\nTLS 1.3 didefinisikan pada RFC 8446 (Agustus 2018) dan menggantikan TLS 1.2; spesifikasi TLS 1.3 itu kini diperbarui lewat RFC 9846. Versi lama TLS 1.0 dan 1.1 sudah resmi dinyatakan usang (deprecated) oleh RFC 8996 (Maret 2021). Karena itu, konfigurasikan server agar memakai TLS 1.2 dan 1.3 saja.\n\n## Let's Encrypt dan certbot\n\nLet's Encrypt adalah CA nirlaba yang gratis dan otomatis, dan hanya menerbitkan sertifikat Domain Validation. Masa berlaku bawaannya 90 hari, dan perpanjangan disarankan sekitar hari ke-60. Alat klien yang umum adalah certbot. Contoh pada server web milikmu (domain contoh saja):\n\n```\nsudo certbot --nginx -d www.example.com\nsudo certbot certonly --webroot -w /var/www/html -d www.example.com\nsudo certbot renew --dry-run\n```\n\nPerintah pertama mengambil sertifikat sekaligus memasangnya di Nginx. Perintah kedua hanya mengambil sertifikat lewat direktori webroot. Tantangan http-01 membutuhkan port 80 terjangkau dari internet. Perintah ketiga menguji proses perpanjangan tanpa menyimpan sertifikat. Banyak instalasi sudah memasang perpanjangan otomatis; periksa dengan `systemctl list-timers`.\n\n## Memeriksa sertifikat\n\nBaca isi berkas sertifikat dengan:\n\n```\nopenssl x509 -in cert.pem -text -noout\nopenssl x509 -in cert.pem -noout -dates\n```\n\nUntuk melihat sertifikat yang disajikan sebuah server, gunakan `s_client`. Jalankan hanya terhadap server milikmu sendiri atau yang kamu punya izin untuk mengujinya.\n\n```\nopenssl s_client -connect lab.example.com:443 -servername lab.example.com\n```\n\nOpsi `-servername` mengisi SNI, dan `-showcerts` menampilkan daftar sertifikat sesuai urutan kiriman server (bukan rantai yang sudah terverifikasi). Perhatikan baris hasil verifikasi pada keluarannya.\n\n## HSTS singkat\n\nHeader HSTS memberi tahu browser agar hanya mengakses situs lewat HTTPS. Permintaan http berikutnya otomatis dinaikkan ke https, dan pengguna tidak bisa mengklik lewat peringatan sertifikat. Header ini diabaikan jika dikirim lewat HTTP, jadi kirim hanya lewat HTTPS.\n\n```\nStrict-Transport-Security: max-age=31536000; includeSubDomains\n```\n\nNilai max-age dalam detik (31536000 detik sama dengan 1 tahun).\n\n## Ringkas\n\n- TLS memakai kunci publik untuk identitas dan penyepakatan kunci, lalu enkripsi simetris dengan kunci sesi untuk data.\n- Tanda tangan digital: hash data ditandatangani kunci privat dan diverifikasi kunci publik.\n- Sertifikat leaf harus ditelusuri ke root tepercaya melalui rantai; periksa dengan openssl x509 dan s_client pada server milik sendiri.\n- Gunakan TLS 1.2 atau 1.3; Let's Encrypt dengan certbot memberi sertifikat gratis 90 hari yang diperpanjang otomatis.\n- HSTS memaksa browser memakai HTTPS.",
+      "sources": [
+        {
+          "title": "Cloudflare: How does public key cryptography work?",
+          "url": "https://www.cloudflare.com/en-ca/learning/ssl/how-does-public-key-encryption-work/"
+        },
+        {
+          "title": "Cloudflare Docs: SSL/TLS concepts",
+          "url": "https://developers.cloudflare.com/ssl/concepts/"
+        },
+        {
+          "title": "NIST Glossary: digital signature",
+          "url": "https://csrc.nist.gov/glossary/term/digital_signature"
+        },
+        {
+          "title": "NIST Glossary: hash",
+          "url": "https://csrc.nist.gov/glossary/term/hash"
+        },
+        {
+          "title": "RFC 8446: TLS 1.3",
+          "url": "https://rfc-editor.org/info/rfc8446"
+        },
+        {
+          "title": "RFC 9846: TLS 1.3 (update)",
+          "url": "https://www.rfc-editor.org/info/rfc9846"
+        },
+        {
+          "title": "RFC 8996: Deprecating TLS 1.0 and 1.1",
+          "url": "https://www.rfc-editor.org/info/rfc8996/"
+        },
+        {
+          "title": "Let's Encrypt: FAQ",
+          "url": "https://letsencrypt.org/docs/faq/"
+        },
+        {
+          "title": "Certbot man page",
+          "url": "https://manpages.ubuntu.com/manpages/noble/man7/certbot.7.html"
+        },
+        {
+          "title": "OpenSSL: openssl-x509",
+          "url": "https://docs.openssl.org/3.2/man1/openssl-x509/"
+        },
+        {
+          "title": "OpenSSL: openssl-s_client",
+          "url": "https://docs.openssl.org/master/man1/openssl-s_client/"
+        },
+        {
+          "title": "MDN: Strict-Transport-Security",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security"
+        }
+      ]
+    },
+    {
+      "id": "kj-hardening",
+      "title": "Hardening server Linux",
+      "content": "Tujuan belajar: kamu mampu menerapkan langkah dasar pengerasan (hardening) server Linux di lab milikmu, yaitu pembaruan otomatis, SSH aman, fail2ban, firewall, pengurangan layanan, audit port, pemantauan log, dan cadangan.\n\nContoh di bawah memakai Ubuntu Server. Kerjakan hanya pada mesin virtual atau server milikmu sendiri, dan jangan menutup sesi SSH yang sedang aktif sebelum kamu memastikan login baru berhasil.\n\n## 1. Pembaruan otomatis\n\nUbuntu Server memakai paket unattended-upgrades; jika belum ada, pasang dengan `sudo apt install unattended-upgrades`. Pengaturan jadwal ada di `/etc/apt/apt.conf.d/20auto-upgrades` (nilai \"1\" berarti harian), dan sumber pembaruan di `/etc/apt/apt.conf.d/50unattended-upgrades`. Secara bawaan yang dipasang otomatis adalah pembaruan keamanan dari repositori resmi. Opsi `Unattended-Upgrade::Automatic-Reboot` bawaannya \"false\", jadi server tidak restart sendiri. Catatan jalannya ada di `/var/log/unattended-upgrades/`.\n\n## 2. SSH yang aman\n\nBuat kunci di komputer klien, lalu salin kunci publiknya ke server:\n\n```\nssh-keygen -t ed25519\nssh-copy-id siswa@server-lab.example.com\n```\n\nSetelah login dengan kunci berhasil, ubah konfigurasi sshd. Ubuntu mendukung berkas tambahan di `/etc/ssh/sshd_config.d/`; karena nilai pertama yang terbaca untuk sebagian besar direktif yang berlaku, berkas tambahan dapat menimpa berkas utama.\n\n```\nPermitRootLogin no\nPasswordAuthentication no\nPubkeyAuthentication yes\nMaxAuthTries 3\n```\n\nNilai bawaan OpenSSH: PermitRootLogin adalah prohibit-password, PasswordAuthentication yes, MaxAuthTries 6. Validasi dulu dengan `sudo sshd -t`, baru terapkan dengan `sudo systemctl restart ssh.service`. Dokumentasi Ubuntu mengingatkan bahwa salah konfigurasi dapat mengunci kamu dari server yang hanya bisa diakses lewat SSH. Untuk menelusuri masalah, pantau log dengan `sudo journalctl -fu ssh.service`.\n\n## 3. fail2ban\n\nfail2ban memantau log layanan dan memblokir klien yang berulang kali gagal login. Pasang dengan `sudo apt install fail2ban`. Jangan ubah `jail.conf`; simpan perubahanmu di `jail.local` atau di `jail.d/`. Opsi pentingnya: maxretry (jumlah kegagalan), findtime (jendela waktu penghitungan), dan bantime (lama blokir). Aktifkan jail SSH dengan `enabled = true`, lalu periksa kondisinya:\n\n```\n[DEFAULT]\nmaxretry = 5\nfindtime = 10m\nbantime = 1h\n```\n\n```\nsudo fail2ban-client status\n```\n\n## 4. Firewall UFW\n\nTerapkan default deny lalu izinkan hanya yang perlu, seperti di materi Firewall: `sudo ufw default deny incoming`, `sudo ufw allow 22/tcp`, lalu `sudo ufw enable`. Izinkan SSH sebelum mengaktifkan UFW.\n\n## 5. Hapus layanan yang tidak perlu dan audit port\n\nSetiap layanan yang berjalan menambah permukaan serangan. Lihat soket yang sedang mendengarkan:\n\n```\nsudo ss -tulpn\n```\n\nOpsi -t dan -u menampilkan TCP dan UDP, -l hanya soket yang mendengarkan, -p menampilkan proses pemiliknya, dan -n menampilkan port sebagai angka. Untuk setiap port, tanyakan: layanan apa ini, perlukah, dan dari mana ia boleh diakses? Layanan yang tidak dipakai bisa dihentikan dan dinonaktifkan dengan `sudo systemctl disable --now NAMA_LAYANAN.service`. Daftar layanan terpasang dilihat lewat `systemctl list-unit-files`.\n\n## 6. Log\n\nPantau `/var/log/auth.log` (autentikasi, sudo, login jarak jauh lewat sshd) dan `/var/log/syslog`. Pada sistem dengan systemd, gunakan `journalctl -u ssh.service -p err` untuk menyaring per unit dan tingkat keparahan. Kebiasaan membaca log membantu kamu menyadari percobaan login yang janggal lebih awal.\n\n## 7. CIS Benchmarks dan cadangan\n\nCIS Benchmarks adalah rekomendasi konfigurasi aman untuk mengeraskan teknologi tertentu, termasuk sistem operasi. Dokumen ini disusun lewat proses konsensus dan PDF-nya dapat diunduh gratis untuk keperluan nonkomersial. Pakai sebagai daftar periksa setelah dasar-dasar di atas beres. Terakhir, cadangkan konfigurasi dan data dengan aturan 3-2-1 dan uji pemulihannya (lihat materi Dasar keamanan jaringan).\n\n## Ringkas\n\n- Aktifkan unattended-upgrades agar pembaruan keamanan terpasang otomatis.\n- SSH: gunakan kunci, set PermitRootLogin no dan PasswordAuthentication no; validasi dengan sshd -t sebelum restart.\n- fail2ban dan UFW (default deny) mengurangi percobaan login berulang dan paparan port.\n- Audit rutin dengan ss -tulpn, matikan layanan yang tak perlu, dan baca log.\n- Gunakan CIS Benchmarks sebagai daftar periksa lanjutan dan jaga cadangan 3-2-1.",
+      "sources": [
+        {
+          "title": "Ubuntu Server: Automatic updates",
+          "url": "https://ubuntu.com/server/docs/how-to/software/automatic-updates/"
+        },
+        {
+          "title": "Ubuntu Server: OpenSSH server",
+          "url": "https://ubuntu.com/server/docs/how-to/security/openssh-server/"
+        },
+        {
+          "title": "sshd_config(5) man page",
+          "url": "https://man7.org/linux/man-pages/man5/sshd_config.5.html"
+        },
+        {
+          "title": "fail2ban jail.conf(5) man page",
+          "url": "https://manpages.debian.org/trixie/fail2ban/jail.conf.5.en.html"
+        },
+        {
+          "title": "fail2ban-client(1) man page",
+          "url": "https://manpages.debian.org/trixie/fail2ban/fail2ban-client.1.en.html"
+        },
+        {
+          "title": "Ubuntu manpage: ufw(8)",
+          "url": "https://manpages.ubuntu.com/manpages/noble/man8/ufw.8.html"
+        },
+        {
+          "title": "Ubuntu manpage: ss(8)",
+          "url": "https://manpages.ubuntu.com/manpages/noble/man8/ss.8.html"
+        },
+        {
+          "title": "systemctl(1) man page",
+          "url": "https://man7.org/linux/man-pages/man1/systemctl.1.html"
+        },
+        {
+          "title": "journalctl(1) man page",
+          "url": "https://man7.org/linux/man-pages/man1/journalctl.1.html"
+        },
+        {
+          "title": "Ubuntu Community: Linux log files",
+          "url": "https://help.ubuntu.com/community/LinuxLogFiles"
+        },
+        {
+          "title": "CIS: Getting to know the CIS Benchmarks",
+          "url": "https://www.cisecurity.org/insights/blog/getting-to-know-the-cis-benchmarks"
+        },
+        {
+          "title": "CISA: Back up business data",
+          "url": "https://www.cisa.gov/back-business-data"
+        }
+      ]
+    },
+    {
+      "id": "kj-wifi",
+      "title": "Keamanan jaringan nirkabel",
+      "content": "Tujuan belajar: kamu mampu membedakan generasi Wi-Fi dan protokol keamanannya, memilih pengaturan Wi-Fi yang aman untuk rumah maupun sekolah, serta mengenali tanda access point palsu dari sisi pertahanan.\n\n## Ringkasan 802.11 dan generasi Wi-Fi\n\nWi-Fi adalah keluarga standar IEEE 802.11. Wi-Fi Alliance memberi nama generasi agar mudah diingat:\n\n- Wi-Fi 4 = 802.11n (2,4 GHz dan 5 GHz).\n- Wi-Fi 5 = 802.11ac (5 GHz).\n- Wi-Fi 6 = 802.11ax (2,4 GHz dan 5 GHz).\n- Wi-Fi 6E = perluasan 802.11ax ke pita 6 GHz.\n- Wi-Fi 7 = 802.11be (2,4 GHz, 5 GHz, dan 6 GHz).\n\nLabel generasi merupakan program sertifikasi yang mencakup sebagian fitur dari tiap amandemen IEEE. Perangkat lama tetap bisa tersambung ke perangkat baru karena kompatibel ke belakang, tetapi kemampuan keamanannya mengikuti perangkat yang paling lemah di jaringan.\n\n## WEP, WPA, WPA2, dan WPA3\n\n- WEP (1997) adalah protokol keamanan pertama 802.11. Ia memakai cipher RC4 dan satu kunci statis bersama, dan sudah terbukti sangat lemah. Jangan dipakai lagi.\n- WPA muncul sebagai perbaikan sementara atas WEP dengan kunci dinamis (TKIP).\n- WPA2 memakai enkripsi AES dengan CCMP dan lama menjadi standar utama. Pada mode Personal, kekuatannya sangat bergantung pada kekuatan kata sandi.\n- WPA3 (sertifikasi dimulai 2018) mengganti pertukaran kunci Personal dengan SAE yang tahan terhadap serangan kamus offline, mewajibkan Protected Management Frames, dan tidak mengizinkan protokol usang seperti TKIP.\n\nRekomendasi praktis: pakai WPA3 bila perangkat mendukung, WPA2 (AES/CCMP) bila tidak, dan ganti perangkat yang hanya mampu WEP atau WPA.\n\n## Personal dan Enterprise\n\nMode Personal memakai satu kata sandi bersama (PSK) untuk semua pengguna. Jika kata sandi bocor, semua pengguna terdampak dan harus mengganti kata sandi. Mode Enterprise memakai 802.1X, dengan tiga peran: supplicant (perangkat klien), authenticator (access point atau switch yang meneruskan pesan), dan authentication server, biasanya server RADIUS. Pesan autentikasi dibawa oleh EAP, yang mendukung metode seperti kata sandi, token, atau sertifikat. CISA menyarankan metode EAP berbasis sertifikat dan menghindari ketergantungan pada satu kata sandi bersama. Server dapat pula menentukan hak akses, misalnya menempatkan pengguna ke VLAN tertentu.\n\n## Nonaktifkan WPS\n\nWPS memudahkan penyambungan perangkat dengan PIN, tetapi metode registrar eksternalnya punya cacat desain yang mempersempit ruang PIN sehingga PIN dapat ditebak dalam hitungan jam. CERT/CC dan CISA menyarankan WPS dinonaktifkan di access point. Beberapa perangkat tetap mengaktifkannya meski antarmuka menunjukkan nonaktif, jadi periksa kembali pengaturannya.\n\n## SSID tamu dan segmentasi VLAN\n\nPisahkan jaringan tamu dari jaringan utama dengan SSID berbeda atau isolasi nirkabel agar lalu lintas tamu tidak menjangkau informasi organisasi. Dalam praktiknya, tiap SSID dipetakan ke VLAN sendiri (misalnya VLAN 10 untuk guru, VLAN 20 untuk siswa, VLAN 30 untuk tamu), lalu firewall mengatur siapa boleh menjangkau apa. Contoh sekolah: tamu hanya boleh ke internet, tidak ke server nilai.\n\n## Firmware dan kredensial\n\nPerbarui firmware access point dari situs resmi vendor untuk menutup celah yang diketahui, dan ganti kredensial administrasi bawaan perangkat. Pengaturan bawaan yang tidak aman adalah salah satu sebab jaringan mudah disusupi.\n\n## Mengenali access point palsu (sisi pertahanan)\n\nAccess point tidak sah (rogue AP) adalah AP yang dipasang tanpa izin atau meniru jaringan resmi. Pertahanan:\n\n- Pasang WIDS/WIPS: WIDS mendeteksi AP tidak sah, WIPS dapat memutus klien dari AP itu. Alarm otomatis lebih efektif daripada survei manual karena rogue AP sering dipindah atau dimatikan.\n- Menyembunyikan SSID tidak melindungi apa pun; AP tidak sah pun bisa tidak menyiarkan SSID.\n- Pada WPA2-Enterprise dan WPA3-Enterprise, pastikan klien diatur memverifikasi sertifikat server autentikasi sebelum mengirim kredensial. Jangan abaikan peringatan sertifikat.\n- Di Wi-Fi publik, hindari mengirim data sensitif; gunakan HTTPS dan VPN.\n- Catat lokasi resmi setiap AP agar yang tak dikenal mudah terlihat.\n\n## Ringkas\n\n- Wi-Fi 4 sampai 7 adalah nama generasi untuk 802.11n, ac, ax, ax pada 6 GHz (6E), dan be.\n- WEP sudah tidak aman; gunakan WPA3, atau WPA2 dengan AES.\n- Enterprise memakai 802.1X dan RADIUS, sedangkan Personal memakai satu kata sandi bersama.\n- Nonaktifkan WPS, perbarui firmware, dan ganti kredensial bawaan.\n- Pisahkan SSID tamu ke VLAN sendiri dan deteksi AP palsu dengan WIDS/WIPS.",
+      "sources": [
+        {
+          "title": "HPE Aruba: Wi-Fi generations",
+          "url": "https://arubanetworking.hpe.com/techdocs/aos/wifi-design-deploy/generations/overview/"
+        },
+        {
+          "title": "Cisco: Wi-Fi 6, 6E, and 7",
+          "url": "https://www.cisco.com/c/fr_ca/products/wireless/what-is-wi-fi-6.html"
+        },
+        {
+          "title": "Wi-Fi Alliance: WPA3",
+          "url": "https://www.wi-fi.org/node/7323"
+        },
+        {
+          "title": "TechTarget: WEP, WPA, WPA2, WPA3",
+          "url": "https://www.techtarget.com/news/Wireless-security-Differences-between-WEP-WPA-WPA2-WPA3/857394/"
+        },
+        {
+          "title": "Okta: Wired Equivalent Privacy",
+          "url": "https://www.okta.com/identity-101/wep/"
+        },
+        {
+          "title": "Network World: What is 802.1X?",
+          "url": "https://www.networkworld.com/article/2216499/wireless-what-is-802-1x.html"
+        },
+        {
+          "title": "CISA: Securing enterprise wireless networks",
+          "url": "https://cisa.gov/news-events/news/securing-enterprise-wireless-networks"
+        },
+        {
+          "title": "CISA: A Guide to Securing Networks for Wi-Fi",
+          "url": "https://www.cisa.gov/uscert/sites/default/files/publications/A_Guide_to_Securing_Networks_for_Wi-Fi.pdf"
+        },
+        {
+          "title": "CISA: Alert TA12-006A (WPS)",
+          "url": "https://www.cisa.gov/uscert/ncas/alerts/TA12-006A"
+        },
+        {
+          "title": "CERT/CC: VU#723755 (WPS)",
+          "url": "https://kb.cert.org/vuls/id/723755"
+        }
+      ]
+    },
+    {
+      "id": "kj-insiden",
+      "title": "Deteksi dan respons insiden",
+      "content": "Tujuan belajar: memahami cara mendeteksi kejadian keamanan lewat log dan sensor jaringan, mengikuti alur penanganan insiden, dan mengetahui kewajiban dasar menurut hukum di Indonesia.\n\n## Log terpusat\n\nLog yang tersebar di setiap server sulit diperiksa, dan penyerang yang berhasil masuk bisa menghapus log di mesin yang ia kuasai. Mengirim salinan log ke satu server terpisah mengatasi kedua masalah itu. Di Linux, rsyslog dapat meneruskan log lewat jaringan.\n\nDi server penerima (misalnya 192.168.1.50), aktifkan penerimaan log lewat TCP:\n\n```\nmodule(load=\"imtcp\")\ninput(type=\"imtcp\" port=\"514\")\n```\n\nDi setiap klien, teruskan semua log ke server tersebut:\n\n```\n*.* action(type=\"omfwd\" target=\"192.168.1.50\" port=\"514\" protocol=\"tcp\")\n```\n\nSimpan konfigurasi sebagai berkas `.conf` di folder /etc/rsyslog.d/, lalu mulai ulang layanan dengan `sudo systemctl restart rsyslog`. Buka port 514/tcp di firewall server penerima hanya untuk alamat klien. Rsyslog juga mendukung pengiriman lewat TLS, yang sebaiknya dipakai bila jalurnya tidak sepenuhnya tepercaya.\n\n## IDS dan IPS\n\nIDS (intrusion detection system) mengawasi lalu lintas atau kejadian dan memberi peringatan bila ada yang cocok dengan aturan. IPS (intrusion prevention system) dipasang sejalur dengan lalu lintas (inline), sehingga selain memberi peringatan ia juga dapat memblokir.\n\nDua perangkat lunak terbuka yang populer adalah Suricata dan Snort. Dokumentasi Suricata menyebutnya mesin Network IDS, IPS, dan Network Security Monitoring berkinerja tinggi. Snort menyebut dirinya sistem pencegahan intrusi open source. Keduanya mengenali lalu lintas berbahaya memakai kumpulan aturan (rules); Snort misalnya menyediakan Community Ruleset gratis dan Subscriber Ruleset berlangganan yang dikembangkan Cisco Talos.\n\nAturan bisa menghasilkan alarm palsu (false positive). Karena itu setiap peringatan perlu dianalisis sebelum diambil tindakan, dan IPS yang memblokir otomatis harus diuji dulu agar tidak memutus lalu lintas yang sah.\n\n## SIEM\n\nSIEM (Security Information and Event Management) adalah aplikasi yang mengumpulkan data keamanan dari berbagai komponen sistem informasi dan menyajikannya sebagai informasi yang dapat ditindaklanjuti lewat satu antarmuka, begitu definisi dalam glosarium NIST. Log server, log firewall, dan peringatan IDS dikumpulkan di satu tempat sehingga kejadian yang tersebar bisa dikaitkan. Contohnya, banyak login SSH gagal di server pada waktu yang sama dengan peringatan pemindaian port dari alamat yang sama.\n\n## Alur penanganan insiden\n\nInsiden perlu ditangani berurutan supaya tidak panik dan tidak merusak bukti. Alur umum yang dipakai banyak organisasi:\n\n1. Persiapan: susun tim, daftar kontak, prosedur tertulis, serta pastikan log dan backup berfungsi.\n2. Deteksi dan analisis: pastikan kejadian itu benar-benar insiden, lalu tentukan cakupan dan dampaknya.\n3. Penahanan: batasi kerusakan, misalnya mengisolasi mesin dari jaringan atau memblokir alamat sumber.\n4. Pemberantasan: hilangkan penyebabnya, seperti malware atau akun yang disusupi, dan tutup celahnya.\n5. Pemulihan: kembalikan layanan dengan aman, misalnya dari backup yang bersih, lalu pantau lebih ketat.\n6. Evaluasi: catat kronologi dan pelajaran supaya kejadian serupa tidak terulang.\n\nCatat waktu setiap kejadian dan simpan salinan log sebelum sistem dibersihkan. Pedoman NIST SP 800-61 Rev. 2 (2012) yang lama dijadikan acuan sudah ditarik pada 3 April 2025 dan digantikan SP 800-61 Rev. 3. Edisi baru itu mengaitkan penanganan insiden dengan enam fungsi NIST CSF 2.0: Govern, Identify, Protect, Detect, Respond, dan Recover.\n\n## Backup dan restore\n\nBackup hanya berguna jika bisa dipulihkan. Uji restore secara berkala di lingkungan terpisah, simpan satu salinan yang tidak bisa ikut terhapus atau terenkripsi bila sistem utama dikuasai penyerang (misalnya salinan offline), dan catat berapa lama pemulihan sebenarnya memakan waktu.\n\n## Aspek hukum di Indonesia\n\nBagian ini ringkasan untuk belajar, bukan nasihat hukum. Rujuk naskah resmi dan tanyakan ke ahli hukum untuk kasus nyata.\n\n- UU ITE: Undang-Undang Nomor 11 Tahun 2008 tentang Informasi dan Transaksi Elektronik, diubah dengan UU Nomor 19 Tahun 2016, lalu diubah kedua kali dengan Undang-Undang Nomor 1 Tahun 2024 (ditetapkan 2 Januari 2024).\n- UU PDP: Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (disahkan 17 Oktober 2022).\n- Pasal 46 UU PDP mewajibkan pengendali data pribadi memberi pemberitahuan tertulis paling lambat 3 x 24 jam kepada subjek data pribadi dan lembaga bila terjadi kegagalan pelindungan data pribadi.\n- Pemberitahuan itu memuat sedikitnya data pribadi yang terungkap, kapan dan bagaimana data terungkap, serta upaya penanganan dan pemulihannya.\n\nKarena batas waktunya pendek, tim insiden perlu mencatat waktu deteksi sejak awal. Selain itu, uji keamanan hanya boleh dilakukan pada sistem milik sendiri atau yang diizinkan secara tertulis.\n\n## Ringkas\n\n- Kirim log ke server terpisah (misalnya dengan rsyslog) agar tetap utuh dan mudah diperiksa.\n- IDS memberi peringatan, IPS dapat ikut memblokir; Suricata dan Snort memakai aturan, dan setiap peringatan perlu dianalisis.\n- SIEM mengumpulkan data keamanan dari banyak sumber ke satu antarmuka.\n- Alur: persiapan, deteksi dan analisis, penahanan, pemberantasan, pemulihan, evaluasi.\n- UU PDP Pasal 46: beri tahu subjek data dan lembaga paling lambat 3 x 24 jam saat terjadi kegagalan pelindungan data pribadi.",
+      "sources": [
+        {
+          "title": "NIST SP 800-61 Rev. 3 (final, April 2025)",
+          "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "title": "NIST SP 800-61 Rev. 2 (ditarik, digantikan Rev. 3)",
+          "url": "https://csrc.nist.gov/pubs/sp/800/61/r2/final"
+        },
+        {
+          "title": "NIST: pengumuman revisi SP 800-61",
+          "url": "https://csrc.nist.gov/news/2025/nist-revises-sp-800-61"
+        },
+        {
+          "title": "NIST Glossary: SIEM tool (sumber SP 800-128)",
+          "url": "https://csrc.nist.gov/glossary/term/security_information_and_event_management_tool"
+        },
+        {
+          "title": "Suricata: What is Suricata",
+          "url": "https://docs.suricata.io/en/suricata-7.0.15/what-is-suricata.html"
+        },
+        {
+          "title": "Snort",
+          "url": "https://www.snort.org/"
+        },
+        {
+          "title": "Red Hat: konfigurasi remote logging dengan rsyslog",
+          "url": "https://docs.redhat.com/en/documentation/red_hat_enterprise_linux/9/html/security_hardening/assembly_configuring-a-remote-logging-solution_security-hardening"
+        },
+        {
+          "title": "JDIH Komdigi: UU 27 Tahun 2022 tentang Pelindungan Data Pribadi",
+          "url": "https://jdih.komdigi.go.id/produk_hukum/view/id/832/t/undangundang+nomor+27+tahun+2022"
+        },
+        {
+          "title": "JDIH Komdigi: UU 1 Tahun 2024 (perubahan kedua UU ITE)",
+          "url": "https://jdih.komdigi.go.id/produk_hukum/view/id/884/t/undangundang+nomor+1+tahun+2024"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,170 @@
+{
+  "subject": "seed-adminsis",
+  "materials": [
+    {
+      "id": "as-dhcp",
+      "title": "DHCP server",
+      "scene": "dhcp",
+      "content": "Tujuan belajar: kamu mampu menjelaskan proses DORA dan masa sewa (lease) DHCP, lalu menyiapkan DHCP server sederhana dengan Kea atau dnsmasq beserta reservasi alamat.\n\n## Cara kerja DHCP\n\nDHCP (Dynamic Host Configuration Protocol) membagikan konfigurasi jaringan secara otomatis: alamat IP, subnet mask, gateway, dan server DNS. Tanpa DHCP, administrator harus mengetik semuanya di setiap perangkat. Klien memakai UDP port 68 dan server memakai UDP port 67.\n\nPertukaran pesannya disebut DORA:\n\n1. Discover: klien yang belum punya alamat menyiarkan (broadcast) pertanyaan ke jaringan, dari port 68 ke port 67.\n2. Offer: server menawarkan satu alamat beserta pengaturannya.\n3. Request: klien memilih satu tawaran dan memintanya secara resmi. Pesan ini juga berupa broadcast agar server lain tahu tawarannya tidak dipakai.\n4. Acknowledge: server mengonfirmasi, lalu klien boleh memakai alamat tersebut.\n\n## Lease dan perpanjangan\n\nAlamat dipinjamkan, bukan diberikan selamanya. Lama pinjaman disebut lease. Menurut RFC 2131, klien mulai memperpanjang pada sekitar 50% masa sewa (T1) dengan meminta ke server yang sama. Bila gagal, pada sekitar 87,5% (T2) klien menyiarkan permintaan ke server mana pun. Contoh: lease 8 jam berarti perpanjangan dimulai di jam ke-4 dan pencarian server lain di jam ke-7. Lease pendek cocok untuk jaringan tamu yang ramai, lease panjang untuk jaringan tetap.\n\n## ISC DHCP sudah end-of-life\n\nPaket klasik isc-dhcp-server (dhcpd) dinyatakan end-of-life oleh ISC pada 4 Oktober 2022; rilis terakhirnya adalah 4.4.3-P1. Instalasi lama masih bisa berjalan, tetapi tidak ada perbaikan lagi. Untuk jaringan baru, ISC menyarankan Kea, dan dnsmasq adalah pilihan ringan untuk lab kecil.\n\n## Kea DHCPv4\n\nPasang dengan `sudo apt install kea`. Berkas konfigurasinya `/etc/kea/kea-dhcp4.conf` berformat JSON dan layanannya `kea-dhcp4-server`. Contoh dengan satu subnet dan satu reservasi berdasarkan MAC:\n\n```\n{\n  \"Dhcp4\": {\n    \"interfaces-config\": { \"interfaces\": [\"eth0\"] },\n    \"lease-database\": { \"type\": \"memfile\" },\n    \"valid-lifetime\": 3600,\n    \"subnet4\": [{\n      \"id\": 1,\n      \"subnet\": \"192.168.10.0/24\",\n      \"pools\": [{ \"pool\": \"192.168.10.100 - 192.168.10.200\" }],\n      \"option-data\": [\n        { \"name\": \"routers\", \"data\": \"192.168.10.1\" },\n        { \"name\": \"domain-name-servers\", \"data\": \"192.168.10.2\" }\n      ],\n      \"reservations\": [\n        { \"hw-address\": \"02:00:00:aa:bb:01\", \"ip-address\": \"192.168.10.50\" }\n      ]\n    }]\n  }\n}\n```\n\nUji sintaks dengan `sudo kea-dhcp4 -t /etc/kea/kea-dhcp4.conf`, lalu `sudo systemctl restart kea-dhcp4-server`. Lihat lognya dengan `journalctl -u kea-dhcp4-server`.\n\n## Alternatif dnsmasq\n\ndnsmasq menggabungkan DHCP dan forwarder DNS dalam satu program. Contoh `/etc/dnsmasq.conf`:\n\n```\ninterface=eth0\nbind-interfaces\ndhcp-range=192.168.10.100,192.168.10.200,255.255.255.0,12h\ndhcp-option=option:router,192.168.10.1\ndhcp-option=option:dns-server,192.168.10.2\ndhcp-host=02:00:00:aa:bb:01,192.168.10.50,pc-lab01\n```\n\nCek dengan `dnsmasq --test`. Jika lease tidak ditulis, dnsmasq memakai satu jam.\n\n## Reservasi dan relay\n\nReservasi mengikat MAC address ke IP tertentu: perangkat selalu mendapat alamat sama, tetapi tetap lewat DHCP. Pilih alamat reservasi di luar rentang pool agar tidak bentrok.\n\nBroadcast Discover tidak melewati router. Bila server DHCP berada di subnet lain, router atau host perantara bertindak sebagai DHCP relay: ia menerima broadcast klien lalu meneruskannya ke server sebagai pesan baru dan mengisi field giaddr. Di Cisco IOS, perintahnya `ip helper-address` pada antarmuka yang menghadap klien.\n\n## Ringkas\n\n- DORA: Discover, Offer, Request, Acknowledge, lewat UDP 68 (klien) ke 67 (server).\n- Klien memperpanjang lease pada sekitar 50% masa sewa dan mencari server lain pada sekitar 87,5%.\n- ISC DHCP sudah end-of-life sejak Oktober 2022; gunakan Kea atau dnsmasq.\n- Reservasi memakai MAC address dan sebaiknya berada di luar pool.\n- DHCP relay meneruskan broadcast klien ke server di subnet lain.\n",
+      "sources": [
+        {
+          "title": "ISC: ISC DHCP telah EOL",
+          "url": "https://isc.org/blogs/isc-dhcp-eol/"
+        },
+        {
+          "title": "RFC 2131: nilai T1 dan T2",
+          "url": "https://www.freesoft.org/CIE/RFC/2131/34.htm"
+        },
+        {
+          "title": "Kea ARM: DHCPv4 server",
+          "url": "https://kea.readthedocs.io/en/latest/arm/dhcp4-srv.html"
+        },
+        {
+          "title": "Ubuntu: pasang dan atur Kea",
+          "url": "https://ubuntu.com/server/docs/how-to/networking/install-isc-kea/"
+        },
+        {
+          "title": "Manual dnsmasq",
+          "url": "https://thekelleys.org.uk/dnsmasq/docs/dnsmasq-man.html"
+        },
+        {
+          "title": "Cisco: DHCP relay agent",
+          "url": "https://www.cisco.com/en/US/docs/ios/12_4t/ip_addr/configuration/guide/htdhcpre.html"
+        }
+      ]
+    },
+    {
+      "id": "as-dns",
+      "title": "DNS server dan resolusi nama",
+      "scene": "dns",
+      "content": "Tujuan belajar: kamu mampu menjelaskan hierarki dan proses resolusi DNS, membedakan resolver dari server otoritatif, membaca record, serta membuat zona BIND9 sederhana untuk lab.\n\n## Hierarki dan proses resolusi\n\nDNS menerjemahkan nama seperti www.example.com menjadi alamat IP. Namanya berbentuk pohon: root (titik di ujung), lalu TLD seperti .com, lalu domain, lalu subdomain. Ada dua peran server yang berbeda:\n\n- Resolver (recursive resolver): server yang ditanya klien. Ia berkeliling mencari jawaban lalu menyimpannya di cache.\n- Server otoritatif: pemegang data resmi sebuah zona; ia hanya menjawab untuk zonanya.\n\nUrutan pencarian saat cache kosong: klien bertanya ke resolver, resolver bertanya ke root server, root menunjuk server TLD, server TLD menunjuk server otoritatif domain, dan server otoritatif memberi jawaban. Resolver menyimpan jawaban selama TTL (time to live) yang ditetapkan pemilik zona. Selama TTL belum habis, pertanyaan yang sama dijawab dari cache. TTL kecil membuat perubahan cepat menyebar, TTL besar mengurangi beban.\n\n## Jenis record\n\n- A: nama ke alamat IPv4. AAAA: nama ke alamat IPv6.\n- CNAME: nama alias yang menunjuk ke nama lain, bukan ke IP.\n- MX: server surel domain beserta prioritasnya.\n- NS: server nama otoritatif zona.\n- TXT: teks bebas, sering dipakai untuk verifikasi domain dan keamanan surel.\n- PTR: kebalikan A, dari IP ke nama (zona in-addr.arpa).\n- SOA: data administratif zona seperti serial, refresh, retry, expire, dan TTL negatif.\n\n## Nama aman untuk latihan\n\nRFC 2606 dan RFC 6761 mencadangkan .test untuk pengujian, .example, .invalid, .localhost, serta example.com, example.net, dan example.org untuk dokumentasi. Di lab, pakai zona lab.test. Catatan: RFC 6761 menyarankan resolver caching memberi jawaban negatif langsung untuk .test, jadi klien lab sebaiknya bertanya langsung ke server BIND kita.\n\n## Zona BIND9 sederhana\n\nPasang dengan `sudo apt install bind9 dnsutils`. Daftarkan zona di `/etc/bind/named.conf.local`:\n\n```\nzone \"lab.test\" {\n    type master;\n    file \"/etc/bind/db.lab.test\";\n};\n```\n\nIsi `/etc/bind/db.lab.test`:\n\n```\n$TTL 3600\n@     IN SOA ns1.lab.test. hostmaster.lab.test. (\n            2026112501 ; serial, naikkan tiap perubahan\n            3600       ; refresh\n            900        ; retry\n            1209600    ; expire\n            300 )      ; TTL negatif\n@     IN NS    ns1.lab.test.\n@     IN MX 10 mail.lab.test.\n@     IN TXT   \"zona latihan kelas XI\"\nns1   IN A     192.168.10.2\nmail  IN A     192.168.10.11\nwww   IN A     192.168.10.10\nwww   IN AAAA  2001:db8::10\nweb   IN CNAME www\n```\n\nNama berakhiran titik adalah nama lengkap; tanpa titik, BIND menambahkan nama zona. Target MX dan NS harus berupa nama dengan record A, bukan CNAME. Periksa lalu terapkan:\n\n```\nsudo named-checkzone lab.test /etc/bind/db.lab.test\nsudo systemctl restart bind9\n```\n\n## Forwarder\n\nAgar BIND meneruskan pertanyaan di luar zona ke resolver lain, tambahkan di blok `options` pada `/etc/bind/named.conf.options`:\n\n```\nforwarders {\n    192.168.10.1;\n};\n```\n\n## Menguji dengan dig dan nslookup\n\n```\ndig @192.168.10.2 www.lab.test\ndig @192.168.10.2 lab.test MX +short\ndig -x 192.168.10.10 @192.168.10.2\ndig example.com +trace\nnslookup www.lab.test 192.168.10.2\n```\n\n`@server` menentukan server yang ditanya, `+short` meringkas keluaran, dan `+trace` menampilkan penelusuran dari root.\n\n## systemd-resolved dan resolv.conf\n\nDi Ubuntu, systemd-resolved menyediakan stub resolver di 127.0.0.53. Berkas `/etc/resolv.conf` biasanya tautan ke `/run/systemd/resolve/stub-resolv.conf` yang hanya menyebut 127.0.0.53. Lihat server DNS sebenarnya dengan `resolvectl status`.\n\n## Ringkas\n\n- Resolver mencari dan menyimpan cache selama TTL; server otoritatif memegang data resmi zona.\n- Record penting: A, AAAA, CNAME, MX, NS, TXT, PTR, dan SOA.\n- Untuk lab pakai nama cadangan seperti lab.test atau example.com, jangan domain milik orang lain.\n- Naikkan serial SOA setiap mengubah zona, lalu cek dengan `named-checkzone`.\n- `dig` dengan `@server`, `+short`, `+trace`, dan `-x` adalah alat uji utama.\n",
+      "sources": [
+        {
+          "title": "RFC 6761: Special-Use Domain Names",
+          "url": "https://www.rfc-editor.org/rfc/rfc6761"
+        },
+        {
+          "title": "RFC 2606: Reserved Top Level DNS Names",
+          "url": "https://www.rfc-editor.org/rfc/rfc2606"
+        },
+        {
+          "title": "Ubuntu Server: DNS dengan BIND9",
+          "url": "https://ubuntu.com/server/docs/how-to/networking/install-dns/"
+        },
+        {
+          "title": "Cloudflare: jenis server DNS",
+          "url": "https://www.cloudflare.com/learning/dns/dns-server-types"
+        },
+        {
+          "title": "Cloudflare: record DNS",
+          "url": "https://www.cloudflare.com/learning/dns/dns-records"
+        },
+        {
+          "title": "Manual dig",
+          "url": "https://dyn.manpages.debian.org/wheezy/dnsutils/dig.1.en.html"
+        },
+        {
+          "title": "man7: systemd-resolved",
+          "url": "https://man7.org/linux/man-pages/man8/systemd-resolved.service.8.html"
+        }
+      ]
+    },
+    {
+      "id": "as-web",
+      "title": "Web server dengan Nginx",
+      "content": "Tujuan belajar: kamu mampu menjelaskan dasar HTTP, memasang Nginx di Debian/Ubuntu, menulis server block sederhana, dan menerapkan konfigurasi dengan aman.\n\n## Dasar HTTP\n\nBrowser (klien) mengirim permintaan (request) ke web server, lalu server mengirim respons. Permintaan berisi metode dan alamat sumber daya. Metode yang paling sering ditemui:\n\n- GET: mengambil sumber daya.\n- HEAD: seperti GET tetapi hanya header.\n- POST: mengirim data, misalnya isian formulir.\n- PUT: membuat atau mengganti sumber daya.\n- DELETE: menghapus sumber daya.\n\nRespons membawa kode status, dikelompokkan menurut angka pertamanya: 2xx sukses, 3xx pengalihan, 4xx kesalahan dari sisi klien, 5xx kesalahan di sisi server. Yang perlu dihafal: 200 OK, 301 pindah permanen, 302 pindah sementara, 304 tidak berubah (pakai cache), 403 dilarang, 404 tidak ditemukan, 500 kesalahan internal, 502 gateway buruk (jawaban upstream tidak valid), dan 503 layanan belum siap.\n\n## Memasang Nginx\n\n```\nsudo apt update\nsudo apt install nginx\nsystemctl status nginx\ncurl -I http://localhost\n```\n\nNginx langsung berjalan di port 80. Perintah `curl -I` menampilkan header respons, yang seharusnya berkode 200.\n\n## Struktur /etc/nginx\n\n- `/etc/nginx/nginx.conf`: berkas utama.\n- `/etc/nginx/sites-available/`: satu berkas per situs.\n- `/etc/nginx/sites-enabled/`: tautan simbolik ke situs yang aktif. Mengaktifkan situs dilakukan manual dengan `ln -s`.\n- `/etc/nginx/conf.d/`: tambahan konfigurasi berekstensi `.conf`.\n\nKonfigurasi tersusun dari konteks bersarang: `http` berisi `server`, dan `server` berisi `location`. Setiap perintah sederhana diakhiri titik koma.\n\n## Contoh server block\n\nBuat `/etc/nginx/sites-available/sekolah`:\n\n```\nserver {\n    listen 80;\n    server_name web.lab.test;\n    root /var/www/sekolah;\n    index index.html;\n\n    location / {\n        try_files $uri $uri/ =404;\n    }\n\n    access_log /var/log/nginx/sekolah.access.log;\n    error_log  /var/log/nginx/sekolah.error.log;\n}\n```\n\n`listen` menentukan port, `server_name` memilih server block berdasarkan nama host di permintaan, dan `root` adalah folder berkas. Aturan `try_files` mencari berkas, lalu folder, lalu menjawab 404.\n\nSiapkan konten dan aktifkan:\n\n```\nsudo mkdir -p /var/www/sekolah\necho \"Halo dari Nginx\" | sudo tee /var/www/sekolah/index.html\nsudo ln -s /etc/nginx/sites-available/sekolah /etc/nginx/sites-enabled/\n```\n\n## Uji dan terapkan\n\nSelalu uji sebelum menerapkan. `nginx -t` memeriksa sintaks dan mencoba membuka berkas yang dirujuk. Bila lolos, muat ulang tanpa memutus koneksi yang sedang berjalan:\n\n```\nsudo nginx -t\nsudo systemctl reload nginx\n```\n\nJika konfigurasi baru salah saat reload, Nginx mempertahankan konfigurasi lama yang masih berjalan. Cek hasilnya: `curl -H \"Host: web.lab.test\" http://localhost`.\n\n## Lokasi log\n\nSecara bawaan paket Debian/Ubuntu menulis ke `/var/log/nginx/access.log` (siapa mengakses apa, dengan kode status) dan `error.log` (masalah server). Pantau langsung dengan `sudo tail -f /var/log/nginx/error.log`. Error 403 atau 404 biasanya terlihat jelas di sini.\n\n## Nginx dan Apache\n\nNginx memakai model berbasis kejadian (event-driven) sehingga hemat memori untuk banyak koneksi dan kuat untuk berkas statis. Apache (paket `apache2`) membuat proses atau thread per koneksi, menjalankan konten dinamis lewat modul, dan mendukung `.htaccess` untuk pengaturan per folder; Nginx tidak mendukung `.htaccess` dan perubahan konfigurasinya butuh akses administrator. Keduanya sama-sama matang; pilihlah sesuai kebutuhan.\n\nHTTPS dengan sertifikat TLS dibahas pada materi keamanan; di sini cukup HTTP di port 80.\n\n## Ringkas\n\n- HTTP memakai metode (GET, POST, dan lain-lain) dan kode status 2xx, 3xx, 4xx, 5xx.\n- Konfigurasi Nginx ada di `/etc/nginx`; situs dibuat di `sites-available` dan diaktifkan lewat tautan di `sites-enabled`.\n- Alur aman: edit, `nginx -t`, lalu `systemctl reload nginx`.\n- Log ada di `/var/log/nginx`: `access.log` dan `error.log`.\n- Nginx berbasis event dan tanpa `.htaccess`; Apache berbasis modul dan mendukung `.htaccess`.\n",
+      "sources": [
+        {
+          "title": "Nginx: Beginner's Guide",
+          "url": "https://nginx.org/docs/beginners_guide.html"
+        },
+        {
+          "title": "Nginx: parameter baris perintah",
+          "url": "https://nginx.org/docs/switches.html"
+        },
+        {
+          "title": "Ubuntu Server: konfigurasi Nginx",
+          "url": "https://ubuntu.com/server/docs/_sources/how-to/web-services/configure-nginx.md.txt"
+        },
+        {
+          "title": "MDN: kode status HTTP",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status"
+        },
+        {
+          "title": "Hostinger: Nginx vs Apache",
+          "url": "https://www.hostinger.com/tutorials/nginx-vs-apache/"
+        }
+      ]
+    },
+    {
+      "id": "as-berbagi-berkas",
+      "title": "Berbagi berkas: Samba dan NFS",
+      "content": "Tujuan belajar: kamu mampu membedakan SMB/CIFS dan NFS, membuat satu share Samba dengan pengguna terdaftar, mengekspor folder lewat NFS, dan mengatur hak akses yang aman.\n\n## SMB/CIFS dan NFS\n\nSMB (sering disebut CIFS) adalah protokol berbagi berkas milik dunia Windows. Samba menyediakan SMB di Linux, sehingga Windows, Linux, dan macOS dapat mengaksesnya. NFS (Network File System) adalah protokol asli Unix/Linux, cocok untuk antar server Linux karena folder jauh dipasang (mount) seolah folder lokal. Pilih Samba bila ada klien Windows, pilih NFS bila semua klien Linux.\n\n## Samba: satu share\n\n```\nsudo apt install samba\nsudo groupadd tkj\nsudo mkdir -p /srv/samba/berkas\nsudo chown root:tkj /srv/samba/berkas\nsudo chmod 2770 /srv/samba/berkas\n```\n\nTambahkan di akhir `/etc/samba/smb.conf`:\n\n```\n[berkas]\n    comment = Berkas kelas\n    path = /srv/samba/berkas\n    browsable = yes\n    read only = no\n    guest ok = no\n    valid users = @tkj\n    create mask = 0660\n    directory mask = 0770\n```\n\n`guest ok = no` mewajibkan login. `valid users = @tkj` hanya mengizinkan anggota grup tkj. Mask menentukan hak akses berkas dan folder baru, sedangkan bit setgid (angka 2 pada 2770) membuat isi baru mewarisi grup tkj.\n\n## Pengguna Samba\n\nSamba punya kata sandi sendiri dan akunnya harus sudah ada di Linux:\n\n```\nsudo adduser budi\nsudo usermod -aG tkj budi\nsudo smbpasswd -a budi\n```\n\nPerintah `smbpasswd -a` menambahkan pengguna ke basis data Samba dan meminta kata sandi. Lalu periksa dan terapkan:\n\n```\ntestparm\nsudo systemctl restart smbd\n```\n\n`testparm` memeriksa sintaks `smb.conf` dan menampilkan konfigurasi hasil baca. Uji dari Linux lain dengan `smbclient -L //192.168.10.2 -U budi`, atau dari Windows dengan `\\\\192.168.10.2\\berkas`.\n\n## NFS\n\nDi server:\n\n```\nsudo apt install nfs-kernel-server\nsudo mkdir -p /srv/nfs/data\n```\n\nTambahkan ke `/etc/exports`:\n\n```\n/srv/nfs/data 192.168.10.0/24(rw,sync,no_subtree_check)\n```\n\nTerapkan dengan `sudo exportfs -ra`. Daftar klien dan opsi ditulis menempel tanpa spasi. Tanpa `rw`, ekspor hanya baca. Di klien:\n\n```\nsudo apt install nfs-common\nsudo mkdir -p /mnt/data\nsudo mount -t nfs -o nosuid,noexec 192.168.10.2:/srv/nfs/data /mnt/data\n```\n\nAgar permanen, tulis baris serupa di `/etc/fstab`.\n\n## Port yang terlibat\n\n- Samba: TCP 445 (SMB langsung) dan TCP 139 (NetBIOS session). UDP 137 dan 138 untuk nama dan penjelajahan NetBIOS pada sistem lama.\n- NFSv4: TCP 2049; portmapper di port 111 untuk versi lebih lama.\n\nBatasi dengan firewall hanya untuk jaringan lokal, misalnya `sudo ufw allow from 192.168.10.0/24 to any port 445 proto tcp`.\n\n## Hak akses yang aman\n\n- Samba: jangan memakai `guest ok = yes` untuk data penting; gunakan grup dan `valid users`.\n- NFS tanpa Kerberos tidak mengenkripsi data dan mengenali klien dari alamat IP, jadi pakai hanya di jaringan tepercaya dan batasi ke subnet tertentu, bukan `*`.\n- Pertahankan `root_squash` (bawaan) yang memetakan root klien menjadi pengguna anonim; hindari `no_root_squash`.\n- Beri hak seminimal mungkin, misalnya 770 untuk grup, bukan 777.\n\n## Ringkas\n\n- Samba (SMB/CIFS) cocok untuk klien Windows; NFS cocok antar Linux.\n- Share Samba didefinisikan di `smb.conf`, pengguna ditambah dengan `smbpasswd -a`, dan konfigurasi dicek dengan `testparm`.\n- NFS dikonfigurasi di `/etc/exports`, diterapkan dengan `exportfs -ra`, dan dipasang dengan `mount`.\n- Port utama: Samba 445 dan 139, NFS 2049 (plus 111).\n- Batasi akses dengan grup, subnet, firewall, dan `root_squash`.\n",
+      "sources": [
+        {
+          "title": "Ubuntu Server: Samba sebagai file server",
+          "url": "https://ubuntu.com/server/docs/how-to/samba/file-server/"
+        },
+        {
+          "title": "Manual smbpasswd",
+          "url": "https://www.mankier.com/8/smbpasswd"
+        },
+        {
+          "title": "Samba: firewall dan port",
+          "url": "https://www.samba.org/~tpot/articles/firewall.html"
+        },
+        {
+          "title": "Microsoft: port berbagi berkas SMB",
+          "url": "https://learn.microsoft.com/en-us/windows-server/storage/file-server/best-practices-analyzer/smb-open-file-sharing-ports"
+        },
+        {
+          "title": "exports(5): opsi NFS",
+          "url": "https://man7.org/linux/man-pages/man5/exports.5.html"
+        },
+        {
+          "title": "Debian Handbook: NFS file server",
+          "url": "https://www.debian.org/doc/manuals/debian-handbook/sect.nfs-file-server.en.html"
+        }
+      ]
+    },
+    {
+      "id": "as-monitoring",
+      "title": "Memantau layanan dan log",
+      "content": "Tujuan belajar: kamu mampu membaca log dengan journalctl, memeriksa port, proses, dan disk, memahami logrotate, serta mengenal SNMP dan alat pemantau seperti Zabbix, Netdata, dan Nagios.\n\n## Membaca log\n\nLayanan systemd mencatat ke journal, dibaca dengan `journalctl`:\n\n```\njournalctl -u nginx -n 50\njournalctl -u ssh -f\njournalctl -p err -b\njournalctl --since \"1 hour ago\"\njournalctl -k\n```\n\nOpsi `-u` memilih unit layanan, `-n` jumlah baris terakhir, `-f` mengikuti log secara langsung (berhenti dengan Ctrl-C), `-p` menyaring tingkat keparahan, `-b` membatasi pada sesi boot saat ini, `--since` membatasi waktu, dan `-k` menampilkan pesan kernel. Apakah journal tersimpan setelah reboot bergantung pada pengaturan `Storage=` di `journald.conf`. Cek pemakaian disknya dengan `journalctl --disk-usage`.\n\nSelain itu banyak aplikasi menulis berkas teks di `/var/log`, misalnya `/var/log/nginx/`, serta berkas seperti `syslog` dan `auth.log` bila rsyslog terpasang. Baca dengan `less` atau `tail -f`.\n\n## Port, proses, dan sumber daya\n\n`ss` menampilkan soket jaringan. Kombinasi yang paling berguna:\n\n```\nsudo ss -tulpn\n```\n\nArtinya: `-t` TCP, `-u` UDP, `-l` hanya yang listening, `-p` proses pemiliknya, `-n` angka tanpa menerjemahkan nama. Dari sini kamu tahu apakah Nginx benar-benar mendengarkan di port 80, atau layanan tak dikenal membuka port.\n\nPerintah lain:\n\n- `top` dan `htop`: proses, pemakaian CPU dan memori. htop lebih nyaman dan biasanya perlu dipasang terpisah (`sudo apt install htop`).\n- `uptime`: sudah berapa lama menyala dan rata-rata beban (load average) 1, 5, dan 15 menit.\n- `df -h`: sisa ruang tiap partisi.\n- `du -sh /var/log/*`: ukuran tiap folder atau berkas, berguna mencari pemakan disk.\n- `free -h`: pemakaian memori.\n\nDisk penuh sering menjadi sebab layanan mati, jadi biasakan memeriksa `df -h` lebih dulu.\n\n## logrotate\n\nLog yang terus membesar bisa memenuhi disk. logrotate memutar log secara berkala: log lama diberi nomor, dikompres, dan yang terlalu tua dihapus. Program ini biasanya dijalankan harian oleh cron atau `logrotate.timer`. Konfigurasi utamanya `/etc/logrotate.conf`, dan aturan per aplikasi biasanya di `/etc/logrotate.d/`. Contoh aturan:\n\n```\n/var/log/myapp/*.log {\n    weekly\n    rotate 4\n    compress\n    missingok\n    notifempty\n}\n```\n\nArti: putar tiap minggu, simpan empat arsip, kompres, abaikan bila berkas tidak ada, dan lewati bila kosong. Uji tanpa mengubah apa pun dengan `sudo logrotate -d /etc/logrotate.conf`; paksa putar dengan opsi `-f`.\n\n## Pengenalan SNMP\n\nSNMP (Simple Network Management Protocol) dipakai memantau perangkat seperti router, switch, dan server. Perangkat menjalankan agent, sedangkan manager menanyakan datanya. Data disusun dalam MIB dan setiap nilai punya OID, misalnya `1.3.6.1.2.1.1.5` untuk sysName. Polling memakai UDP 161 dan notifikasi spontan (trap) dikirim ke UDP 162. SNMPv1 dan v2c memakai community string yang dikirim tanpa enkripsi, jadi gunakan SNMPv3 yang memiliki autentikasi dan enkripsi, dan batasi aksesnya ke jaringan pemantau.\n\n## Alat pemantau\n\n- Zabbix: sistem pemantau dengan server, agent, dukungan SNMP, dasbor, dan peta.\n- Netdata: agent dengan grafik waktu nyata; setelah terpasang, dasbornya di port 19999.\n- Nagios Core: menjalankan plugin untuk memeriksa host dan layanan, lalu memberi notifikasi saat status berubah.\n\nPasang dan coba di lab milik sendiri; instalasi mendalam bukan bagian materi ini.\n\n## Ringkas\n\n- `journalctl -u layanan` dan berkas di `/var/log` adalah tempat pertama mencari penyebab masalah.\n- `ss -tulpn` menunjukkan port yang terbuka beserta prosesnya.\n- `top`/`htop`, `uptime`, `df -h`, dan `du` memantau CPU, beban, dan disk.\n- logrotate mencegah log memenuhi disk.\n- SNMP memakai UDP 161 dan 162; pilih v3. Zabbix, Netdata, dan Nagios adalah contoh alat pemantau.\n",
+      "sources": [
+        {
+          "title": "man7: journalctl",
+          "url": "https://man7.org/linux/man-pages/man1/journalctl.1.html"
+        },
+        {
+          "title": "man7: ss",
+          "url": "https://man7.org/linux/man-pages/man8/ss.8.html"
+        },
+        {
+          "title": "man7: logrotate",
+          "url": "https://man7.org/linux/man-pages/man8/logrotate.8.html"
+        },
+        {
+          "title": "ThousandEyes: dasar SNMP",
+          "url": "https://www.thousandeyes.com/learning/techtorials/snmp-simple-network-management-protocol"
+        },
+        {
+          "title": "Network Management dan SNMP",
+          "url": "https://intronetworks.cs.luc.edu/current1/html/netmgmt.html"
+        },
+        {
+          "title": "Dokumentasi Zabbix",
+          "url": "https://www.zabbix.com/documentation/8.0/en/manual/introduction"
+        },
+        {
+          "title": "Netdata: apa itu Netdata",
+          "url": "https://learn.netdata.cloud/docs/agent/what-is-netdata"
+        },
+        {
+          "title": "Nagios Core: plugin",
+          "url": "https://assets.nagios.com/downloads/nagioscore/docs/nagioscore/4/en/plugins.html"
+        }
+      ]
+    }
+  ]
+}

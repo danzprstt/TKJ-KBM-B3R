@@ -1,0 +1,169 @@
+{
+  "subject": "komponen-komputer",
+  "materials": [
+    {
+      "id": "kk-gambaran",
+      "title": "Komponen komputer dan cara kerjanya",
+      "scene": "pc",
+      "sources": [
+        {
+          "title": "Motherboard form factor (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/Motherboard_form_factor"
+        },
+        {
+          "title": "Central processing unit (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/CPU"
+        }
+      ],
+      "content": "Tujuan belajar: menyebutkan komponen utama PC desktop dan fungsinya.\n\n## Ringkas\n\nSemua komponen terpasang pada motherboard atau terhubung ke PSU. Gunakan ilustrasi 3D di atas: tekan tombol langkah untuk menyorot tiap komponen.\n\n## Komponen utama\n\n- Motherboard: papan induk yang menghubungkan semua komponen.\n- CPU: otak komputer, menjalankan instruksi program.\n- RAM: memori kerja sementara, isinya hilang saat listrik mati.\n- Penyimpanan (SSD atau HDD): menyimpan sistem operasi dan data secara permanen.\n- GPU (kartu grafis): mengolah gambar dan video.\n- PSU: mengubah listrik AC dari stopkontak menjadi DC untuk komponen.\n- Pendingin dan casing: menjaga suhu dan melindungi komponen.\n\n## Alur kerja singkat\n\n1. Program dan data dimuat dari penyimpanan ke RAM.\n2. CPU mengambil instruksi dari RAM, mendekode, lalu menjalankannya.\n3. Hasilnya disimpan ke RAM atau ditampilkan lewat GPU ke monitor."
+    },
+    {
+      "id": "kk-motherboard",
+      "title": "Motherboard: bagian dan ukurannya",
+      "scene": "motherboard",
+      "sources": [
+        {
+          "title": "Motherboard form factor (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/Motherboard_form_factor"
+        },
+        {
+          "title": "What is a motherboard? (Corsair)",
+          "url": "https://www.corsair.com/br/en/explorer/glossary/what-is-a-motherboard/"
+        }
+      ],
+      "content": "Tujuan belajar: mengenali bagian motherboard dan memilih ukuran (form factor) yang tepat.\n\n## Ringkas\n\nMotherboard adalah papan sirkuit utama. CPU, RAM, kartu ekspansi, dan penyimpanan semuanya terhubung lewat papan ini.\n\n## Bagian penting\n\n- Soket CPU: tempat prosesor dipasang.\n- Slot RAM (DIMM): ATX dan microATX umumnya punya 4 slot.\n- Slot PCIe: untuk kartu grafis dan kartu ekspansi lain.\n- Slot M.2 dan port SATA: untuk SSD dan HDD.\n- Chipset: mengatur komunikasi antara CPU dan komponen lain.\n- Konektor daya: 24-pin ATX dan 4/8-pin untuk CPU.\n- VRM: mengubah tegangan 12 V menjadi tegangan yang dibutuhkan CPU.\n- Panel I/O belakang: USB, LAN, audio, dan keluaran layar.\n\n## Ukuran form factor\n\n- ATX: 305 x 244 mm, sampai 7 slot ekspansi.\n- microATX: 244 x 244 mm, sampai 4 slot ekspansi.\n- Mini-ITX: 170 x 170 mm, 1 slot ekspansi.\n\nMotherboard harus muat di casing dan cocok dengan soket CPU serta jenis RAM."
+    },
+    {
+      "id": "kk-cpu",
+      "title": "CPU: otak komputer",
+      "scene": "cpu",
+      "sources": [
+        {
+          "title": "Central processing unit (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/CPU"
+        },
+        {
+          "title": "CPU socket (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/CPU_socket"
+        }
+      ],
+      "content": "Tujuan belajar: menjelaskan bagian CPU, siklus instruksi, dan jenis soket.\n\n## Ringkas\n\nCPU mengambil, mendekode, dan menjalankan instruksi satu per satu dengan sangat cepat, dibantu cache yang berukuran kecil tetapi cepat.\n\n## Bagian CPU\n\n- Control unit: mengatur pengambilan, pendekodean, dan eksekusi instruksi.\n- ALU: melakukan operasi hitung dan logika.\n- Register: penyimpanan sangat kecil dan sangat cepat di dalam CPU.\n- Cache L1, L2, L3: makin tinggi levelnya makin besar dan makin lambat.\n\n## Siklus instruksi\n\n1. Fetch: ambil instruksi dari memori.\n2. Decode: ubah menjadi sinyal kontrol.\n3. Execute: jalankan, simpan hasil ke register atau memori.\n\n## Istilah penting\n\n- Clock: seberapa cepat CPU berdetak. Makin tinggi, makin panas.\n- Core: inti pemroses. CPU multi-core mengerjakan beberapa tugas sekaligus.\n- Soket LGA: pin ada di soket (contoh Intel LGA 1700, AMD AM5 LGA 1718).\n- Soket PGA: pin ada di CPU (contoh AMD AM4, 1331 pin).\n- Laptop umumnya memakai CPU yang disolder ke papan, bukan soket."
+    },
+    {
+      "id": "kk-ram",
+      "title": "RAM dan slot DIMM",
+      "scene": "ram",
+      "sources": [
+        {
+          "title": "DIMM (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/DIMM"
+        },
+        {
+          "title": "How To Assemble A Desktop PC: Assembly (Wikibooks)",
+          "url": "https://en.wikibooks.org/wiki/How_To_Assemble_A_Desktop_PC/Assembly"
+        }
+      ],
+      "content": "Tujuan belajar: membedakan generasi RAM, DIMM dan SO-DIMM, serta memasangnya dengan benar.\n\n## Ringkas\n\nRAM adalah memori kerja. Generasi RAM tidak bisa dipertukarkan karena jumlah pin dan posisi takiknya berbeda.\n\n## Jumlah pin\n\n- DDR4 DIMM: 288 pin. SO-DIMM: 260 pin.\n- DDR5 DIMM: 288 pin. SO-DIMM: 262 pin.\n- DDR3 DIMM: 240 pin. SO-DIMM: 204 pin.\n- DIMM dipakai di PC desktop, SO-DIMM yang lebih pendek dipakai di laptop.\n\n## Memasang RAM\n\n1. Buka pengunci di kedua ujung slot.\n2. Cocokkan takik modul dengan kunci pada slot.\n3. Tekan lurus sampai kedua pengunci menutup sendiri.\n4. Untuk dual channel, pakai slot dengan warna yang sama, sesuai buku motherboard.\n\n## Tambahan\n\n- RAM ECC punya bit ekstra untuk mendeteksi dan memperbaiki kesalahan data, dipakai di server."
+    },
+    {
+      "id": "kk-penyimpanan",
+      "title": "Penyimpanan: HDD, SSD, dan M.2",
+      "scene": "storage",
+      "sources": [
+        {
+          "title": "Hard disk drive (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/Hard_disk"
+        },
+        {
+          "title": "Types of SSDs Explained (SanDisk)",
+          "url": "https://www.sandisk.com/en-ap/topics/ssd/types-of-ssds"
+        },
+        {
+          "title": "Differences Between M.2 Cards, Slots, Keys, Sizes and Types (Dell)",
+          "url": "https://www.dell.com/support/kbdoc/en-us/000144170"
+        }
+      ],
+      "content": "Tujuan belajar: membedakan HDD dan SSD serta mengenali konektor dan ukuran M.2.\n\n## Ringkas\n\nHDD menyimpan data di piringan magnetik yang berputar. SSD menyimpan data di chip flash tanpa bagian bergerak, sehingga jauh lebih cepat.\n\n## HDD\n\n- Piringan (platter) berlapis magnet menyimpan data.\n- Spindle memutar piringan, umumnya 5.400 atau 7.200 RPM.\n- Head baca/tulis di ujung lengan aktuator membaca data.\n- Ukuran: 3,5 inci (desktop) dan 2,5 inci (laptop).\n\n## SSD\n\n- Penyimpanan di chip NAND flash, diatur oleh controller.\n- SSD SATA 2,5 inci: kecepatan terbatas sekitar 600 MB/s.\n- SSD M.2 NVMe: lewat PCIe, umumnya lebih dari 3.500 MB/s.\n\n## Membaca nama M.2\n\n- 2280 berarti lebar 22 mm dan panjang 80 mm.\n- Kunci M: SSD PCIe x4 (NVMe). Kunci B: SATA atau PCIe x2.\n- M.2 hanya bentuk fisik. Cek apakah slotnya mendukung SATA atau NVMe."
+    },
+    {
+      "id": "kk-psu",
+      "title": "Power supply (PSU) dan kabelnya",
+      "scene": "psu",
+      "sources": [
+        {
+          "title": "Power supply unit, konektor ATX dan EPS12V (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/EPS12V"
+        },
+        {
+          "title": "How To Assemble A Desktop PC: Assembly (Wikibooks)",
+          "url": "https://en.wikibooks.org/wiki/How_To_Assemble_A_Desktop_PC/Assembly"
+        }
+      ],
+      "content": "Tujuan belajar: mengenali konektor PSU dan fungsi tiap warna kabel.\n\n## Ringkas\n\nPSU mengubah listrik AC menjadi beberapa tegangan DC. Tiap konektor punya tujuan sendiri dan tidak bisa dipasang terbalik.\n\n## Konektor\n\n- 24-pin ATX: daya utama motherboard.\n- 4+4 pin (EPS12V): daya khusus CPU.\n- PCIe 6-pin (maks 75 W) dan 8-pin (maks 150 W): daya kartu grafis.\n- SATA power (15 pin): SSD dan HDD SATA.\n- Molex 4-pin: perangkat lama.\n\n## Warna kabel\n\n- Kuning: +12 V.\n- Merah: +5 V.\n- Oranye: +3,3 V.\n- Hitam: ground.\n- Hijau: PS_ON, sinyal untuk menyalakan PSU.\n- Ungu: +5VSB, daya standby.\n\n## Efisiensi 80 Plus\n\n- Bronze minimal 82%, Gold 87%, Platinum 90%, Titanium 94% (pada beban 50%).\n- Efisiensi paling baik di beban sekitar 50 sampai 75%."
+    },
+    {
+      "id": "kk-pcie",
+      "title": "Slot PCIe dan kartu grafis",
+      "scene": "pc",
+      "sources": [
+        {
+          "title": "PCI Express (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/PCIe"
+        },
+        {
+          "title": "Power supply unit, konektor ATX dan EPS12V (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/EPS12V"
+        }
+      ],
+      "content": "Tujuan belajar: mengenali ukuran slot PCIe dan cara menghubungkan kartu grafis.\n\n## Ringkas\n\nPCIe adalah jalur data cepat antara CPU dan kartu ekspansi. Makin banyak lane (x1, x4, x8, x16), makin besar kecepatannya.\n\n## Ukuran slot\n\n- x1, x4, x8, x16. Kartu grafis memakai slot x16.\n- Kartu bisa dipasang di slot yang lebih besar, dan generasi PCIe saling kompatibel.\n\n## Kecepatan per arah (x16)\n\n- PCIe 3.0: sekitar 15,8 GB/s.\n- PCIe 4.0: sekitar 31,5 GB/s.\n- PCIe 5.0: sekitar 63 GB/s.\n\n## Daya kartu grafis\n\n- Slot x16 menyuplai sampai 75 W.\n- Kartu yang lebih haus daya butuh kabel PCIe 6-pin atau 8-pin dari PSU."
+    },
+    {
+      "id": "kk-perakitan",
+      "title": "Merakit PC langkah demi langkah",
+      "scene": "pc",
+      "sources": [
+        {
+          "title": "How To Assemble A Desktop PC: Assembly (Wikibooks)",
+          "url": "https://en.wikibooks.org/wiki/How_To_Assemble_A_Desktop_PC/Assembly"
+        },
+        {
+          "title": "Power supply unit, konektor ATX dan EPS12V (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/EPS12V"
+        }
+      ],
+      "content": "Tujuan belajar: merakit PC dengan urutan yang benar dan aman dari listrik statis.\n\n## Ringkas\n\nRakit di tempat kering, pegang komponen di bagian tepinya, dan jangan memaksa komponen masuk.\n\n## Keselamatan\n\n- Pakai gelang anti-statis, jepitkan pada logam tak bercat. Tanpa gelang, sentuh logam ber-ground secara rutin.\n- Jangan colokkan kabel listrik saat memakai gelang.\n\n## Urutan perakitan\n\n1. Pasang standoff dan I/O shield, lalu motherboard.\n2. Pasang CPU sesuai tanda orientasi, jangan dipaksa.\n3. Teteskan pasta termal sebesar biji kacang polong di CPU, lalu pasang pendingin.\n4. Pasang RAM sampai pengunci menutup.\n5. Pasang PSU, lalu kabel 24-pin dan CPU 4/8-pin.\n6. Pasang kartu grafis dan penyimpanan, sambungkan kabel dayanya.\n7. Sambungkan kabel panel depan sesuai buku motherboard.\n8. Nyalakan dengan konfigurasi minimal. Matikan segera jika ada bau atau asap."
+    },
+    {
+      "id": "kk-laptop",
+      "title": "Isi dalam laptop",
+      "scene": "laptop",
+      "sources": [
+        {
+          "title": "Laptop (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/Laptop"
+        },
+        {
+          "title": "Differences Between M.2 Cards, Slots, Keys, Sizes and Types (Dell)",
+          "url": "https://www.dell.com/support/kbdoc/en-us/000144170"
+        }
+      ],
+      "content": "Tujuan belajar: mengenali komponen laptop dan perbedaannya dengan PC desktop.\n\n## Ringkas\n\nLaptop memuat semua komponen dalam bodi tipis. Banyak bagiannya lebih kecil, disolder, atau tidak bisa di-upgrade.\n\n## Komponen\n\n- Baterai lithium-ion atau lithium-polymer.\n- Layar, umumnya LCD atau OLED, 11 sampai 17 inci.\n- Keyboard dan touchpad.\n- Pendingin: kipas dan heat pipe.\n- SSD biasanya M.2 NVMe.\n- RAM: SO-DIMM yang bisa dilepas, atau disolder dan tidak bisa di-upgrade.\n- Kartu Wi-Fi M.2 (kunci A atau E).\n- Adaptor daya 45 sampai 140 W (umumnya).\n\n## Beda dengan desktop\n\n- CPU umumnya disolder, bukan memakai soket.\n- Komponen lebih sulit diganti, cek dulu apakah RAM dan SSD bisa dilepas.\n- Bersihkan debu pendingin secara berkala."
+    },
+    {
+      "id": "kk-post",
+      "title": "BIOS/UEFI dan POST",
+      "scene": "pc",
+      "sources": [
+        {
+          "title": "Power-on self-test (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/BIOS_POST"
+        },
+        {
+          "title": "How To Assemble A Desktop PC: Assembly (Wikibooks)",
+          "url": "https://en.wikibooks.org/wiki/How_To_Assemble_A_Desktop_PC/Assembly"
+        }
+      ],
+      "content": "Tujuan belajar: menjelaskan apa yang terjadi saat komputer dinyalakan.\n\n## Ringkas\n\nBegitu dinyalakan, firmware (BIOS atau UEFI) menjalankan POST untuk memeriksa perangkat keras, lalu memuat sistem operasi.\n\n## Urutan menyalakan\n\n1. Tombol power ditekan, PSU memberi daya.\n2. Firmware menjalankan POST: cek CPU, isi BIOS, dan memori.\n3. Jika POST berhasil, bootloader memuat sistem operasi dari penyimpanan.\n\n## Tanda kesalahan\n\n- Satu bip pendek umumnya berarti normal.\n- Bip berulang atau tidak ada bip bisa menunjuk ke RAM, PSU, atau papan. Arti kode berbeda tiap vendor.\n\n## Saat pertama menyala\n\n- Pastikan kipas CPU langsung berputar.\n- Jika tidak menampilkan apa pun, periksa ulang RAM, kabel daya CPU, dan kartu grafis."
+    }
+  ]
+}

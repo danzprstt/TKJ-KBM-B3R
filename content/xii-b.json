@@ -1,0 +1,156 @@
+{
+  "subject": "virtualisasi-cloud",
+  "materials": [
+    {
+      "id": "vc-virtualisasi",
+      "title": "Virtualisasi dan hypervisor",
+      "content": "Tujuan belajar: kamu mampu menjelaskan cara kerja virtualisasi, membedakan hypervisor tipe 1 dan tipe 2, memilih mode jaringan VM yang tepat, dan menyusun lab jaringan di laptop sendiri.\n\n## Apa itu virtualisasi?\n\nVirtualisasi memungkinkan satu mesin fisik menjalankan beberapa komputer virtual (VM) sekaligus. Setiap VM punya sistem operasi, disk, dan kartu jaringan virtual sendiri. Perangkat lunak yang membagi sumber daya fisik (CPU, RAM, disk, jaringan) ke tiap VM disebut hypervisor.\n\nDibanding mesin fisik, VM lebih mudah dibuat, digandakan, dan dihapus, serta satu server bisa dipakai untuk banyak layanan. Kekurangannya: VM berbagi sumber daya dengan VM lain dan dengan host, sehingga performanya biasanya sedikit di bawah mesin fisik.\n\n## Hypervisor tipe 1 dan tipe 2\n\n- Tipe 1 (bare metal): dipasang langsung di perangkat keras tanpa sistem operasi di antaranya. Cocok untuk server dan pusat data. Contoh yang disebut dalam dokumentasi AWS: VMware ESXi, Microsoft Hyper-V, dan KVM.\n- Tipe 2 (hosted): berjalan sebagai aplikasi di atas sistem operasi biasa, dan meminta sumber daya lewat sistem operasi itu. Cocok untuk belajar dan pengembangan. Contoh: Oracle VirtualBox dan VMware Workstation.\n\nProxmox VE adalah platform sumber terbuka berbasis Debian GNU/Linux yang menjalankan VM dengan KVM dan container dengan LXC. Ia dikelola lewat antarmuka web, baris perintah, dan REST API, dan bisa dijalankan sebagai klaster. Proxmox cocok untuk lab sekolah yang memakai satu server khusus, sedangkan VirtualBox cocok untuk laptop siswa.\n\n## Mode jaringan VM (contoh VirtualBox)\n\nSetiap kartu jaringan virtual dapat diatur ke salah satu mode. NAT adalah mode bawaan VirtualBox.\n\n- NAT: VM berada di belakang router virtual dan keluar ke internet memakai alamat IP host. VM tidak dapat dijangkau dari luar kecuali memakai port forwarding. Antar-VM pada mode ini tidak saling terhubung.\n- Bridged: VM tersambung langsung ke antarmuka fisik host sehingga tampil sebagai perangkat tersendiri di jaringan nyata. VM bisa diakses dari LAN dan sebaliknya.\n- Host-only: VM dan host bisa saling berkomunikasi, tetapi VM tidak punya jalur ke dunia luar.\n- Internal: hanya VM yang memakai nama jaringan internal yang sama yang saling terhubung. Host dan dunia luar tidak ikut.\n\nVirtualBox juga punya mode NAT Network: VM bisa keluar ke internet sekaligus saling berkomunikasi.\n\nContoh port forwarding NAT, yang meneruskan port 2222 di host ke port 22 (SSH) di VM:\n\n```\nVBoxManage modifyvm \"vm-lab1\" --nat-pf1 \"guestssh,tcp,,2222,,22\"\n```\n\nContoh menempatkan VM di jaringan internal bernama lab-net:\n\n```\nVBoxManage modifyvm \"vm-lab1\" --nic1 intnet\nVBoxManage modifyvm \"vm-lab1\" --intnet1 \"lab-net\"\n```\n\n## Snapshot\n\nSnapshot menyimpan keadaan VM pada satu titik waktu: pengaturan perangkat keras, isi disk, dan (jika VM sedang menyala) isi memori. Kamu dapat kembali ke titik itu kapan saja, jadi aman untuk bereksperimen. Ingat dua hal: memulihkan snapshot membuang perubahan yang dibuat sesudahnya, dan snapshot memakan ruang disk, apalagi bila menyimpan memori. Ambil snapshot sebelum mengubah konfigurasi besar.\n\n## Membangun lab jaringan di laptop\n\nRancangan sederhana untuk berlatih routing dan firewall:\n\n1. Buat VM router dengan dua kartu jaringan: satu NAT (agar bisa ke internet) dan satu Internal bernama lab-net.\n2. Buat dua VM klien yang hanya punya kartu Internal lab-net.\n3. Beri alamat dari jaringan fiktif, misalnya 192.168.10.0/24, lalu atur VM router sebagai gateway klien.\n4. Ambil snapshot sebelum tiap percobaan konfigurasi.\n\nKarena jaringan internal terisolasi dari host dan dunia luar, kesalahan konfigurasi di lab tidak mengganggu jaringan sekolah atau rumah.\n\n## Ringkas\n\n- Hypervisor tipe 1 berjalan langsung di perangkat keras; tipe 2 berjalan sebagai aplikasi di atas sistem operasi.\n- VM memiliki OS sendiri dan terisolasi, tetapi berbagi sumber daya fisik host.\n- Pilih mode jaringan sesuai kebutuhan: NAT untuk internet, bridged untuk tampil di LAN, host-only dan internal untuk lab terisolasi.\n- Snapshot memudahkan kembali ke keadaan semula, tetapi memakan ruang disk.\n- Lab router dan klien dengan jaringan internal aman dan murah dibuat di laptop.\n",
+      "sources": [
+        {
+          "title": "AWS: hypervisor tipe 1 dan tipe 2",
+          "url": "https://aws.amazon.com/compare/the-difference-between-type-1-and-type-2-hypervisors"
+        },
+        {
+          "title": "VirtualBox: Virtual Networking (7.0)",
+          "url": "https://docs.oracle.com/en/virtualization/virtualbox/7.0/user/networkingdetails.html"
+        },
+        {
+          "title": "VirtualBox: Snapshots (6.0)",
+          "url": "https://docs.oracle.com/en/virtualization/virtualbox/6.0/user/snapshots.html"
+        },
+        {
+          "title": "Proxmox VE: Introduction",
+          "url": "https://pve.proxmox.com/wiki/Introduction"
+        }
+      ]
+    },
+    {
+      "id": "vc-docker",
+      "title": "Container dan Docker dasar",
+      "content": "Tujuan belajar: kamu mampu menjelaskan perbedaan container dan VM, menjalankan container dengan perintah dasar Docker, memetakan port, memakai volume, dan menulis Dockerfile sederhana.\n\n## Container dan VM\n\nContainer adalah proses biasa di komputermu yang dijalankan secara terisolasi. Ia punya sistem berkas, tampilan proses, antarmuka jaringan, dan hostname sendiri, dan boleh dibatasi memori serta CPU-nya. Semua dependensi aplikasi dikemas di dalamnya, sehingga aplikasi berperilaku sama di mesin mana pun yang memakai Docker.\n\nPerbedaan utamanya dengan VM: VM menjalankan sistem operasi lengkap dengan kernelnya sendiri, sedangkan semua container di satu mesin berbagi kernel host. Karena tidak ada OS yang perlu booting, container cepat dijalankan. Imbalannya, isolasi VM lebih kuat karena dipisahkan oleh hypervisor, sedangkan container dipisahkan oleh kernel bersama.\n\n## Image dan container\n\nImage adalah paket templat (berisi aplikasi dan dependensinya). Container adalah hasil menjalankan sebuah image. Dari satu image kamu bisa menjalankan banyak container.\n\n## Perintah dasar\n\n```\ndocker run -d --name web nginx:alpine\ndocker ps\ndocker ps -a\ndocker image ls\ndocker stop web\ndocker rm web\n```\n\n- `docker run` membuat dan menjalankan container dari sebuah image. Opsi `-d` menjalankannya di latar belakang dan `--name` memberi nama.\n- `docker ps` menampilkan container yang sedang berjalan; tambahan `-a` menampilkan semuanya termasuk yang sudah berhenti.\n- `docker image ls` menampilkan image di mesinmu.\n- `docker stop` menghentikan container, `docker rm` menghapusnya. Opsi `--rm` pada `docker run` menghapus container otomatis saat selesai.\n\n## Pemetaan port\n\nFormat `-p [IP_HOST:]PORT_HOST:PORT_CONTAINER` mempublikasikan port container ke host. Misalnya, aplikasi yang mendengarkan port 8080 di dalam container dapat dibuka di port 80 host lewat:\n\n```\ndocker run -d -p 127.0.0.1:80:8080 nama-image\n```\n\nPerhatikan: bila alamat IP dihilangkan (misalnya `-p 80:80`), port dipublikasikan di semua antarmuka sehingga bisa diakses dari luar, bahkan menurut dokumentasi Docker hal ini dapat terjadi walaupun UFW memblokirnya. Untuk lab pribadi, tulis `127.0.0.1` agar hanya komputermu yang bisa mengakses.\n\n## Volume\n\nData di dalam container hilang ketika container dihapus. Volume adalah penyimpanan yang dikelola Docker dan tetap ada setelah container dihapus.\n\n```\ndocker volume create data-lab\ndocker run -d --name db1 -v data-lab:/data nama-image\ndocker volume ls\n```\n\n## Dockerfile sederhana\n\nDockerfile adalah resep untuk membuat image. Contoh untuk aplikasi Node.js:\n\n```\nFROM node:22-alpine\nWORKDIR /app\nCOPY . .\nRUN yarn install --production\nCMD [\"node\", \"./src/index.js\"]\n```\n\n- `FROM` menentukan image dasar.\n- `WORKDIR` menentukan direktori kerja.\n- `COPY` menyalin berkas dari komputermu ke image.\n- `RUN` menjalankan perintah saat build.\n- `CMD` menentukan perintah bawaan saat container dijalankan.\n\nBangun dengan `docker build -t nama-image .`; tanda titik adalah konteks build (folder saat ini).\n\n## Pengenalan Docker Compose\n\nCompose memakai satu berkas YAML (nama bawaan `compose.yaml`) untuk mendefinisikan aplikasi multi-container: layanan, jaringan, dan volume. `docker compose up` membuat dan menjalankan semuanya, `docker compose down` menghentikan dan menghapusnya.\n\n## Catatan keamanan dasar\n\n- Daemon Docker secara bawaan berjalan sebagai root. Hanya pengguna tepercaya yang boleh mengendalikannya.\n- Anggota grup `docker` memperoleh hak setara root. Jangan memasukkan sembarang akun ke grup ini.\n- Mode rootless menjalankan daemon tanpa root.\n- Hati-hati dengan bind mount, karena container dapat mengubah jalur host yang dipasang.\n- Jalankan proses di dalam container sebagai pengguna non-root bila memungkinkan.\n\n## Ringkas\n\n- Container berbagi kernel host sehingga ringan; VM punya kernel sendiri dengan isolasi lebih kuat.\n- Image adalah templat; container adalah hasil menjalankannya.\n- `docker run`, `ps`, `image ls`, `stop`, dan `rm` adalah perintah dasar sehari-hari.\n- Gunakan `-p` untuk membuka port (batasi ke 127.0.0.1 di lab) dan volume agar data bertahan.\n- Akses ke Docker setara akses root, jadi atur siapa yang boleh memakainya.\n",
+      "sources": [
+        {
+          "title": "Docker Docs: What is a container",
+          "url": "https://docs.docker.com/get-started/what-is-a-container"
+        },
+        {
+          "title": "Docker Docs: docker container run",
+          "url": "https://docs.docker.com/reference/cli/docker/container/run/"
+        },
+        {
+          "title": "Docker Docs: Volumes",
+          "url": "https://docs.docker.com/engine/storage/volumes/"
+        },
+        {
+          "title": "Docker Docs: Writing a Dockerfile",
+          "url": "https://docs.docker.com/get-started/docker-concepts/building-images/writing-a-dockerfile.md"
+        },
+        {
+          "title": "Docker Docs: Compose application model",
+          "url": "https://docs.docker.com/compose/intro/compose-application-model.md"
+        },
+        {
+          "title": "Docker Docs: Engine security",
+          "url": "https://docs.docker.com/engine/security/"
+        },
+        {
+          "title": "Docker Docs: Linux post-installation",
+          "url": "https://docs.docker.com/engine/install/linux-postinstall.md"
+        }
+      ]
+    },
+    {
+      "id": "vc-cloud",
+      "title": "Komputasi awan",
+      "content": "Tujuan belajar: kamu mampu menjelaskan definisi komputasi awan menurut NIST, membedakan IaaS, PaaS, dan SaaS, memahami region dan availability zone, serta menerapkan praktik hemat biaya.\n\n## Definisi menurut NIST SP 800-145\n\nNIST (lembaga standar Amerika Serikat) mendefinisikan komputasi awan sebagai model yang memungkinkan akses jaringan sesuai kebutuhan ke kumpulan sumber daya komputasi bersama. Definisi ini terdiri atas lima karakteristik esensial, tiga model layanan, dan empat model penyebaran.\n\nLima karakteristik esensial:\n\n- On-demand self-service: pengguna menyediakan sumber daya sendiri tanpa menghubungi penyedia setiap kali.\n- Broad network access: layanan dijangkau lewat jaringan dari berbagai perangkat klien.\n- Resource pooling: sumber daya penyedia dipakai bersama banyak pengguna dan dialokasikan sesuai permintaan.\n- Rapid elasticity: kapasitas dapat membesar dan mengecil dengan cepat.\n- Measured service: pemakaian diukur sehingga dapat dipantau, dikendalikan, dan dilaporkan secara transparan.\n\n## Tiga model layanan\n\n- IaaS (Infrastructure as a Service): pengguna mendapat sumber daya dasar seperti pemrosesan, penyimpanan, dan jaringan, serta mengelola sistem operasi dan aplikasinya sendiri. Contoh: mesin virtual Amazon EC2.\n- PaaS (Platform as a Service): pengguna menjalankan aplikasinya di platform yang disediakan, tanpa mengelola infrastruktur di bawahnya.\n- SaaS (Software as a Service): pengguna memakai aplikasi milik penyedia lewat peramban atau antarmuka program. Contoh: layanan surel berbasis web.\n\n## Empat model penyebaran\n\n- Private cloud: infrastruktur khusus untuk satu organisasi.\n- Community cloud: khusus untuk kelompok organisasi yang punya kepentingan sama.\n- Public cloud: terbuka untuk umum dan berada di lokasi penyedia.\n- Hybrid cloud: gabungan dua atau lebih awan yang tetap terpisah tetapi terhubung.\n\n## Region dan availability zone\n\nMengambil contoh AWS: region adalah lokasi fisik di dunia tempat penyedia mengelompokkan pusat data. Availability zone (AZ) adalah satu atau beberapa pusat data dengan daya, jaringan, dan konektivitas redundan di dalam sebuah region. Menurut AWS, tiap region memiliki minimal tiga AZ yang terpisah secara fisik, tetapi tetap berdekatan dan dihubungkan jaringan berkecepatan tinggi. Menaruh aplikasi di beberapa AZ membuatnya tetap hidup bila satu AZ bermasalah. Pilih region yang dekat dengan penggunamu agar latensi kecil, dan perhatikan aturan lokasi data.\n\n## Shared responsibility model\n\nPenyedia dan pelanggan membagi tugas keamanan. Dalam istilah AWS: penyedia bertanggung jawab atas keamanan awan itu sendiri (perangkat keras, perangkat lunak, jaringan, dan fasilitas), sedangkan pelanggan bertanggung jawab atas keamanan di dalam awan. Untuk layanan IaaS seperti EC2, pelanggan mengelola sistem operasi tamu beserta pembaruannya, aplikasi yang dipasang, dan konfigurasi firewall bawaan (security group). Pada layanan yang lebih abstrak seperti penyimpanan objek, pelanggan tetap mengelola datanya dan izin aksesnya. Artinya, data yang bocor karena izin yang salah dipasang adalah tanggung jawab pengguna, bukan penyedia.\n\n## Perkiraan biaya dan praktik hemat\n\nKarena layanan diukur dan ditagih sesuai pemakaian, biaya bisa membengkak bila lupa mematikan sumber daya. Praktiknya:\n\n- Pasang anggaran dan peringatan. AWS Budgets dapat mengirim notifikasi lewat surel saat biaya aktual atau perkiraan melewati batas.\n- Utamakan peringatan perkiraan (forecast), karena peringatan aktual datang setelah biaya terjadi. Data anggaran diperbarui hanya sekitar tiga kali sehari, jadi biaya bisa terus naik sesudah peringatan.\n- Matikan dan hapus sumber daya lab setelah selesai berlatih.\n- Cek harga resmi penyedia di halaman harganya sebelum memulai, karena tarif berubah.\n\n## Ringkas\n\n- NIST menetapkan lima karakteristik, tiga model layanan, dan empat model penyebaran.\n- IaaS memberi infrastruktur, PaaS memberi platform, SaaS memberi aplikasi jadi.\n- Region berisi beberapa AZ yang terpisah fisik; pakai beberapa AZ untuk ketersediaan.\n- Keamanan dibagi: penyedia mengamankan awannya, pelanggan mengamankan isinya.\n- Pasang anggaran dan matikan sumber daya yang tidak dipakai.\n",
+      "sources": [
+        {
+          "title": "NIST SP 800-145: The NIST Definition of Cloud Computing",
+          "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-145.pdf"
+        },
+        {
+          "title": "AWS: Regions and Availability Zones",
+          "url": "https://aws.amazon.com/about-aws/global-infrastructure/regions_az/"
+        },
+        {
+          "title": "AWS Well-Architected: Shared responsibility",
+          "url": "https://docs.aws.amazon.com/wellarchitected/latest/security-pillar/shared-responsibility.html"
+        },
+        {
+          "title": "AWS Cost Management: AWS Budgets",
+          "url": "https://docs.aws.amazon.com/cost-management/latest/userguide/budgets-managing-costs.html"
+        }
+      ]
+    },
+    {
+      "id": "vc-troubleshooting",
+      "title": "Metodologi troubleshooting jaringan",
+      "content": "Tujuan belajar: kamu mampu memecahkan masalah jaringan secara sistematis, memilih pendekatan yang sesuai, menelusuri kasus \"tidak bisa internet\" langkah demi langkah, dan mengenal alat tangkap paket untuk jaringan milik sendiri.\n\n## Langkah sistematis\n\nCompTIA memublikasikan metodologi troubleshooting dengan tujuh langkah:\n\n1. Identifikasi masalah.\n2. Susun teori penyebab yang mungkin.\n3. Uji teori untuk memastikan penyebabnya.\n4. Susun rencana tindakan dan perkirakan dampaknya.\n5. Jalankan solusi atau eskalasi bila perlu.\n6. Verifikasi seluruh sistem berfungsi dan terapkan langkah pencegahan.\n7. Dokumentasikan temuan, tindakan, hasil, dan pelajaran.\n\nKerangka ini mencegah kebiasaan menebak dan mengganti-ganti pengaturan tanpa catatan. Langkah dokumentasi penting agar masalah serupa bisa diselesaikan lebih cepat di lain waktu.\n\n## Tiga pendekatan\n\nPendekatan ini mengacu pada lapisan model OSI.\n\n- Top-down: mulai dari lapisan aplikasi lalu turun ke bawah. Cocok bila dugaan masalah ada pada aplikasi di satu komputer.\n- Bottom-up: mulai dari lapisan fisik lalu naik ke atas. Teliti, tetapi bisa memakan waktu bila masalah sebenarnya ada di aplikasi.\n- Divide and conquer: mulai dari lapisan tengah, misalnya dengan ping, lalu bergerak ke atas atau ke bawah sesuai hasilnya. Sering lebih cepat karena tidak perlu tahu dulu di sisi mana kerusakan berada.\n\n## Kasus \"tidak bisa internet\"\n\nPola yang dipakai di sini bergerak dari komputermu keluar (mirip bottom-up). Berhenti di langkah pertama yang gagal, lalu perbaiki.\n\n1. Link: periksa kabel, lampu port, atau sambungan Wi-Fi.\n2. Pengujian lokal: `ping 127.0.0.1` memeriksa tumpukan jaringan di komputermu sendiri.\n3. Alamat IP: lihat konfigurasi dengan perintah `ip` (Linux) atau `ipconfig` (Windows). Bila alamat tidak valid dan memakai DHCP, lepas dan minta ulang. Windows: `ipconfig /release` lalu `ipconfig /renew`. Linux: `sudo dhclient -r` lalu `sudo dhclient`. Bila memakai alamat statis, periksa kembali pengaturannya.\n4. Ping gateway: ping alamat router, misalnya `ping 192.168.1.1`. Gagal berarti masalah ada pada kabel, konfigurasi router, atau pengaturan IP statis.\n5. Ping IP publik: ping alamat DNS publik seperti 8.8.8.8. Gagal berarti masalah ada di sisi modem atau ISP.\n6. Cek DNS: ping nama situs terkenal. Bila ping ke alamat IP berhasil tetapi ping ke nama gagal, kemungkinan besar masalahnya adalah pengaturan DNS.\n7. Bila semua ping berhasil tetapi halaman web tidak terbuka, periksa firewall atau peramban.\n\n## Pengantar tcpdump dan Wireshark\n\nBila ping saja tidak cukup, kamu dapat melihat paket yang lewat. Lakukan ini hanya pada jaringan milikmu sendiri atau dengan izin tertulis pengelolanya.\n\ntcpdump adalah alat baris perintah. Menangkap dari antarmuka jaringan biasanya memerlukan hak istimewa seperti root. Opsi yang berguna:\n\n- `-i` memilih antarmuka (`any` berarti semua).\n- `-n` mematikan resolusi nama.\n- `-c` membatasi jumlah paket.\n- `-w` menyimpan ke berkas, `-r` membaca berkas.\n\n```\nsudo tcpdump -n -c 10 -i any 'icmp'\nsudo tcpdump -n 'host 192.168.1.20 and port 53'\n```\n\nContoh pertama menangkap 10 paket ICMP (ping) sehingga kamu bisa melihat permintaan dan balasan. Wireshark adalah aplikasi sumber terbuka dengan antarmuka grafis yang dapat menangkap langsung dari jaringan dan membuka berkas tangkapan. Ia mengenal filter saat menangkap dan filter saat melihat paket yang sudah ditangkap. Berkas yang disimpan tcpdump dengan `-w` dapat dibuka di Wireshark.\n\n## Ringkas\n\n- Ikuti langkah sistematis, dari identifikasi masalah sampai dokumentasi.\n- Pilih pendekatan top-down, bottom-up, atau divide and conquer sesuai dugaan awal.\n- Untuk \"tidak bisa internet\": link, IP, ping gateway, ping IP publik, lalu cek DNS.\n- Bila ping ke IP berhasil tetapi ke nama gagal, curigai DNS.\n- tcpdump dan Wireshark hanya dipakai pada jaringan milik sendiri atau dengan izin.\n",
+      "sources": [
+        {
+          "title": "CompTIA: Troubleshooting methodology",
+          "url": "https://www.comptia.org/blog/troubleshooting-methodology"
+        },
+        {
+          "title": "Petri: Cisco troubleshooting techniques",
+          "url": "https://petri.com/ccnp-tshoot-cisco-troubleshooting-techniques/"
+        },
+        {
+          "title": "K-State CIS 527: Troubleshooting network",
+          "url": "https://textbooks.cs.ksu.edu/cis527/3-core-networking-services/08-troubleshooting/"
+        },
+        {
+          "title": "tcpdump(8) man page",
+          "url": "https://man7.org/linux/man-pages/man8/tcpdump.8.html"
+        },
+        {
+          "title": "Wireshark User's Guide",
+          "url": "https://www.wireshark.org/docs/wsug_html_chunked/"
+        }
+      ]
+    },
+    {
+      "id": "vc-git",
+      "title": "Git dan dokumentasi proyek",
+      "content": "Tujuan belajar: kamu mampu memakai perintah dasar Git, mengikuti alur fork dan pull request di GitHub, menyimpan konfigurasi jaringan tanpa membocorkan rahasia, dan menulis README yang baik.\n\n## Mengapa teknisi jaringan perlu Git\n\nKonfigurasi router, switch, dan server adalah teks yang sering berubah. Dengan Git kamu punya riwayat: siapa mengubah apa, kapan, dan mengapa, serta bisa kembali ke versi yang berfungsi bila perubahan baru bermasalah. Git juga memudahkan kerja tim dan menjadi dasar dokumentasi proyek, termasuk kontribusi ke proyek sumber terbuka.\n\n## Perintah dasar\n\n```\ngit init\ngit clone https://github.com/contoh/proyek-lab.git\ngit status\ngit add router1.conf\ngit commit -m \"Tambah konfigurasi dasar router1\"\ngit log --oneline --graph\n```\n\n- `git init` mengubah folder menjadi repositori.\n- `git clone` menyalin repositori beserta seluruh riwayatnya.\n- `git status` menampilkan berkas yang belum dilacak, diubah, atau sudah di-stage.\n- `git add` memasukkan perubahan ke staging untuk commit berikutnya. Bila berkas diubah lagi setelah di-add, jalankan `git add` sekali lagi.\n- `git commit -m` merekam snapshot yang sudah di-stage dengan sebuah pesan.\n- `git log` menampilkan riwayat commit; `--oneline` meringkasnya jadi satu baris dan `--graph` menggambar cabangnya.\n\n## Branch dan merge\n\n```\ngit checkout -b ubah-vlan\ngit commit -a -m \"Ubah VLAN 20\"\ngit checkout main\ngit merge ubah-vlan\ngit branch -d ubah-vlan\n```\n\nBranch memungkinkan kamu mencoba perubahan tanpa mengganggu versi utama. `git merge` menggabungkannya kembali. Jika dua branch mengubah bagian yang sama dari satu berkas, terjadi konflik: Git menandai berkas, kamu mengedit sampai benar, menjalankan `git add`, lalu `git commit`. Nama branch utama bisa `main` atau `master`, sesuaikan dengan repositorimu.\n\n## Push, pull, dan alur GitHub\n\n`git remote -v` menampilkan remote, dan hasil clone otomatis bernama origin. `git push origin main` mengunggah commit, sedangkan `git pull` mengambil perubahan dari remote lalu menggabungkannya. Push ditolak bila remote sudah lebih maju; ambil dulu perubahan terbaru.\n\nUntuk berkontribusi ke proyek orang lain:\n\n1. Fork repositori ke akunmu, lalu clone fork itu.\n2. Buat branch dengan nama yang deskriptif.\n3. Ubah, commit, lalu push ke fork-mu.\n4. Buka pull request dengan judul dan penjelasan mengapa perubahan itu penting.\n5. Tanggapi masukan pengelola di pull request yang sama.\n\n## .gitignore dan rahasia\n\nBerkas `.gitignore` berisi pola berkas yang tidak boleh dilacak. Contoh:\n\n```\n# rahasia dan berkas lokal\n*.key\nsecrets.env\nbackup/\n```\n\nPola hanya berlaku untuk berkas yang belum dilacak. Bila terlanjur dilacak, jalankan `git rm --cached nama-berkas` lalu tambahkan polanya.\n\nUntuk konfigurasi jaringan, simpan versi templat dengan nilai palsu (misalnya `router1.conf.example` berisi kata sandi contoh), dan simpan nilai asli di berkas yang diabaikan. Hindari `git add .` agar berkas rahasia tidak ikut. Bila rahasia terlanjur ter-commit, langkah pertama adalah mencabut atau mengganti rahasia itu (misalnya kata sandi atau token) sebelum membersihkan riwayat, karena salinan lain seperti fork dan clone tidak bisa kamu kendalikan.\n\n## README dan kontribusi open source\n\nREADME memberi gambaran proyek dan cara memakainya, dengan tautan ke dokumentasi lanjutan. Isi yang baik: tujuan proyek, topologi atau diagram singkat, cara menjalankan, dan cara melapor masalah. Proyek yang sehat biasanya juga punya berkas lisensi, panduan kontribusi, dan kode etik.\n\nUntuk mulai berkontribusi, cari isu berlabel good first issue atau help wanted, mulai dari perbaikan kecil seperti dokumentasi, dan bacalah panduan kontribusi proyek itu.\n\n## Ringkas\n\n- Git menyimpan riwayat perubahan konfigurasi dan memudahkan kerja tim.\n- Alur dasar: add, commit, lalu push; status dan log untuk memeriksa.\n- Gunakan branch untuk bereksperimen dan merge untuk menggabungkan.\n- Jangan commit rahasia: pakai .gitignore dan templat; bila bocor, cabut rahasia dahulu.\n- Fork dan pull request adalah jalur kontribusi ke open source.\n",
+      "sources": [
+        {
+          "title": "Pro Git: Getting a Git Repository",
+          "url": "https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository"
+        },
+        {
+          "title": "Pro Git: Recording Changes",
+          "url": "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository"
+        },
+        {
+          "title": "Pro Git: Branching and Merging",
+          "url": "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging"
+        },
+        {
+          "title": "Pro Git: Working with Remotes",
+          "url": "https://git-scm.com/book/en/v2/Git-Basics-Working-with-Remotes"
+        },
+        {
+          "title": "Pro Git: Viewing the Commit History",
+          "url": "https://git-scm.com/book/en/v2/Git-Basics-Viewing-the-Commit-History"
+        },
+        {
+          "title": "git-scm: gitignore",
+          "url": "https://git-scm.com/docs/gitignore"
+        },
+        {
+          "title": "GitHub Docs: Removing sensitive data",
+          "url": "https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository"
+        },
+        {
+          "title": "GitHub Docs: Contributing to a project",
+          "url": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-a-project"
+        },
+        {
+          "title": "GitHub Docs: Contributing to open source",
+          "url": "https://docs.github.com/en/get-started/exploring-projects-on-github/contributing-to-open-source"
+        }
+      ]
+    }
+  ]
+}

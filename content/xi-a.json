@@ -1,0 +1,117 @@
+{
+  "subject": "seed-adminsis",
+  "materials": [
+    {
+      "id": "as-linux-dasar",
+      "title": "Dasar Linux untuk administrator jaringan",
+      "content": "Tujuan belajar: kamu mampu menjelaskan peran distribusi Debian/Ubuntu Server, membaca struktur direktori Linux, dan memakai perintah dasar di terminal untuk bekerja di server.\n\n## Debian dan Ubuntu Server\n\nLinux adalah kernel, sedangkan distribusi (distro) adalah paket lengkap berisi kernel, perangkat lunak, dan pengelola paket. Debian dan Ubuntu termasuk satu keluarga: Ubuntu dibangun di atas Debian dan memakai sistem paket yang sama (apt dan dpkg). Karena itu hampir semua perintah di materi ini berlaku di keduanya. Di dunia server, kamu biasanya bekerja lewat terminal tanpa tampilan grafis.\n\n## Struktur direktori (FHS)\n\nSemua berkas Linux berada dalam satu pohon yang berakar di `/`. Susunannya mengikuti standar FHS. Direktori yang paling sering dipakai administrator:\n\n- `/etc`: berkas konfigurasi sistem dan layanan.\n- `/home`: berkas pribadi pengguna, sedangkan `/root` adalah direktori pribadi administrator.\n- `/var`: data yang berubah-ubah seperti log, antrean, dan cache.\n- `/usr`: aplikasi beserta pustakanya; `/usr/local` untuk perangkat lunak yang dipasang manual.\n- `/bin` dan `/sbin`: program dasar dan program sistem.\n- `/boot`: kernel dan berkas awal booting.\n- `/dev`: berkas perangkat.\n- `/tmp`: berkas sementara.\n\nDi Debian, `/proc` dan `/sys` khusus Linux dan dipakai kernel untuk menampilkan informasi sistem ke pengguna.\n\n## Perintah dasar\n\n```\npwd                      # tampilkan lokasi saat ini\nls -l /etc               # daftar isi dengan detail\ncd /var/log              # pindah direktori (cd .. naik satu tingkat)\nmkdir latihan            # buat direktori\ncp /etc/hostname latihan/   # salin berkas\nmv latihan/hostname latihan/nama.txt   # pindah atau ganti nama\ncat latihan/nama.txt     # tampilkan isi berkas\nless /var/log/syslog     # baca berkas panjang per halaman (q untuk keluar)\nrm latihan/nama.txt      # hapus berkas\nnano latihan/catatan.txt # edit teks (Ctrl+O simpan, Ctrl+X keluar)\n```\n\nHati-hati dengan `rm`: berkas yang dihapus tidak masuk tempat sampah. Periksa dulu jalur yang kamu ketik, terutama bila memakai akun administrator.\n\n## Pipe dan redirect\n\nPipe (`|`) mengirim keluaran satu perintah menjadi masukan perintah berikutnya. Redirect mengalihkan keluaran ke berkas: `>` menimpa isi berkas, `>>` menambah di akhir, dan `2>` mengalihkan pesan galat.\n\n```\nls /etc | grep ssh                 # tampilkan hanya nama yang memuat \"ssh\"\ngrep -i error /var/log/syslog > hasil.txt\necho \"catatan baru\" >> hasil.txt\ngrep -v \"^#\" /etc/hostname 2> galat.txt\n```\n\n`grep` mencari baris yang cocok dengan pola; opsi `-i` mengabaikan huruf besar-kecil dan `-v` membalik pencarian sehingga menampilkan baris yang tidak cocok.\n\n## Mencari bantuan\n\nGunakan `man perintah` untuk membuka halaman manual (misalnya `man ls`), dan `man -k kata` untuk mencari manual berdasarkan kata kunci. Banyak perintah GNU juga menampilkan ringkasan bila dijalankan dengan `--help`, misalnya `grep --help`. Biasakan membaca manual sebelum menebak opsi.\n\n## Ringkas\n\n- Debian dan Ubuntu satu keluarga, memakai apt dan dpkg.\n- Semua berkas ada di pohon yang berakar di `/`; konfigurasi di `/etc`, log dan data variabel di `/var`.\n- Perintah inti: pwd, ls, cd, mkdir, cp, mv, cat, less, rm, grep, nano.\n- Pipe menyambung perintah; `>` menimpa, `>>` menambah.\n- Gunakan `man` dan `--help` untuk mencari bantuan.",
+      "sources": [
+        {
+          "title": "Debian Handbook: Hierarki sistem berkas",
+          "url": "https://www.debian.org/doc/manuals/debian-handbook/sect.filesystem-hierarchy.en.html"
+        },
+        {
+          "title": "Debian Handbook: Shell dan perintah dasar",
+          "url": "https://debian-handbook.info/browse/jessie/short-remedial-course.html"
+        },
+        {
+          "title": "Debian Reference: GNU/Linux tutorials",
+          "url": "https://ftp.wayne.edu/ldp/LDP/www.debian.org/doc/manuals/debian-reference/ch01.en.html"
+        }
+      ]
+    },
+    {
+      "id": "as-user-izin",
+      "title": "Pengguna, grup, dan izin berkas",
+      "content": "Tujuan belajar: kamu mampu mengelola pengguna dan grup di Debian/Ubuntu, mengatur izin berkas dengan chmod dan chown, serta menerapkan prinsip hak akses minimum.\n\n## Pengguna dan grup\n\nSetiap akun punya nomor ID (UID) dan setiap grup punya GID. Daftar akun disimpan di `/etc/passwd`, satu baris per akun dengan tujuh kolom yang dipisah titik dua: nama login, kolom sandi, UID, GID utama, komentar (GECOS), direktori home, dan shell. Pada sistem modern kolom sandi berisi `x` karena hash sandi disimpan di `/etc/shadow` yang hanya bisa dibaca administrator. Daftar grup dan anggotanya ada di `/etc/group`.\n\n```\ngrep budi /etc/passwd\nbudi:x:1001:1001:Budi,,,:/home/budi:/bin/bash\n```\n\n## Membuat dan mengubah akun\n\nDi Debian/Ubuntu, `adduser` adalah program ramah pengguna yang membungkus `useradd`. Ia membuat grup bernama sama, membuat direktori home dari isi `/etc/skel`, dan menanyakan sandi.\n\n```\nsudo adduser budi\nsudo useradd -m -s /bin/bash sari     # versi dasar, tanpa pertanyaan\nsudo usermod -aG sudo budi            # tambahkan budi ke grup sudo\nsudo adduser budi www-data            # cara lain menambah ke grup\nid budi                               # lihat UID, GID, dan grup\n```\n\nPada usermod, opsi `-a` dengan `-G` berarti menambah grup tanpa menghapus keanggotaan lama; jangan lupa `-a`. Perubahan grup baru berlaku setelah pengguna login ulang.\n\n## sudo\n\n`sudo` menjalankan satu perintah dengan hak administrator memakai sandi pengguna itu sendiri, sehingga sandi root tidak perlu dibagikan. Anggota grup `sudo` biasanya diizinkan memakainya di Ubuntu dan Debian. Contoh: `sudo apt update`. Setiap pemakaian bisa dicatat di log, sehingga lebih mudah diaudit daripada login langsung sebagai root.\n\n## Membaca izin berkas\n\nKeluaran `ls -l` menampilkan sepuluh karakter, misalnya `-rwxr-xr--`. Karakter pertama adalah jenis (`-` berkas, `d` direktori). Sembilan sisanya tiga kelompok: pemilik (u), grup (g), dan lainnya (o). Setiap kelompok berisi r (baca), w (tulis), x (eksekusi; pada direktori berarti boleh masuk dan mengakses isinya).\n\n## chmod: simbolik dan oktal\n\nMode simbolik memakai who (u, g, o, a), operator (`+` tambah, `-` hapus, `=` set tepat), dan izin (r, w, x).\n\n```\nchmod u+x skrip.sh      # tambah eksekusi untuk pemilik\nchmod go-w catatan.txt  # cabut tulis dari grup dan lainnya\nchmod a=r data.ini      # semua hanya boleh baca\n```\n\nMode oktal menjumlahkan nilai r=4, w=2, x=1 untuk tiap kelompok:\n\n```\nchmod 644 catatan.txt   # rw-r--r--\nchmod 755 skrip.sh      # rwxr-xr-x\nchmod 600 kunci.txt     # rw------- (hanya pemilik)\n```\n\n## chown dan umask\n\n`chown` mengganti pemilik dan grup: `sudo chown budi:www-data berkas.txt`. Tambahkan `-R` untuk direktori beserta isinya, dengan hati-hati. `umask` menentukan izin bawaan berkas baru: bit yang ada pada umask dicabut dari mode yang diminta. Dengan umask 022, berkas baru (diminta 666) menjadi 644, yaitu rw-r--r--.\n\n## Hak akses minimum\n\nBeri tiap akun dan berkas hanya izin yang benar-benar dibutuhkan. Pakai akun biasa untuk pekerjaan harian dan sudo hanya saat perlu. Jangan memberi chmod 777 untuk \"menyelesaikan masalah\"; cari tahu pemilik dan grup yang benar. Tambahkan pengguna ke grup khusus daripada memberi sudo penuh bila ia hanya perlu mengakses satu hal.\n\n## Ringkas\n\n- Akun ada di `/etc/passwd`, hash sandi di `/etc/shadow`, grup di `/etc/group`.\n- `adduser` untuk membuat akun lengkap; `usermod -aG` untuk menambah grup.\n- chmod bisa simbolik (u+x) atau oktal (644, 755, 600).\n- chown mengubah pemilik dan grup; umask menentukan izin bawaan berkas baru.\n- Terapkan hak akses minimum: sudo seperlunya, hindari 777.",
+      "sources": [
+        {
+          "title": "man7: passwd(5)",
+          "url": "https://man7.org/linux/man-pages/man5/passwd.5.html"
+        },
+        {
+          "title": "Debian manpages: adduser(8)",
+          "url": "https://dyn.manpages.debian.org/testing/adduser/adduser.8"
+        },
+        {
+          "title": "man7: chmod(1)",
+          "url": "https://man7.org/linux/man-pages/man1/chmod.1.html"
+        },
+        {
+          "title": "man7: umask(2)",
+          "url": "https://man7.org/linux/man-pages/man2/umask.2.html"
+        },
+        {
+          "title": "Debian Reference: GNU/Linux tutorials",
+          "url": "https://ftp.wayne.edu/ldp/LDP/www.debian.org/doc/manuals/debian-reference/ch01.en.html"
+        }
+      ]
+    },
+    {
+      "id": "as-paket-layanan",
+      "title": "Paket, layanan, dan konfigurasi jaringan",
+      "content": "Tujuan belajar: kamu mampu mengelola paket dengan apt dan dpkg, mengendalikan layanan lewat systemctl dan journalctl, serta mengatur IP statis di Ubuntu Server dengan netplan.\n\n## Mengelola paket dengan apt\n\nPerangkat lunak di Debian/Ubuntu dipasang sebagai paket dari repositori. Perintah `apt` membutuhkan sudo untuk mengubah sistem.\n\n```\nsudo apt update               # unduh daftar paket terbaru dari repositori\nsudo apt upgrade              # pasang versi baru paket yang sudah ada\nsudo apt install nginx        # pasang paket\nsudo apt remove nginx         # hapus paket, konfigurasi tertinggal\nsudo apt purge nginx          # hapus paket beserta konfigurasinya\nsudo apt autoremove           # buang dependensi yang tak terpakai\napt search web server         # cari paket\napt show nginx                # lihat detail paket\n```\n\nBedakan keduanya: `update` hanya menyegarkan daftar, sedangkan `upgrade` yang benar-benar memasang versi baru. `upgrade` tidak akan menghapus paket; untuk itu ada `full-upgrade`.\n\n`dpkg` adalah alat tingkat bawah yang bekerja pada berkas `.deb` dan tidak menyelesaikan dependensi seperti apt. Contohnya `dpkg -l` untuk mendaftar paket terpasang dan `dpkg -L nginx` untuk melihat berkas milik sebuah paket.\n\n## Mengelola layanan dengan systemctl\n\nLayanan (daemon) dikelola oleh systemd. Mulai atau berhentinya layanan sekarang berbeda dari apakah layanan itu aktif otomatis saat booting.\n\n```\nsudo systemctl start ssh        # jalankan sekarang\nsudo systemctl stop ssh         # hentikan sekarang\nsudo systemctl restart ssh      # hentikan lalu jalankan lagi\nsudo systemctl reload nginx     # muat ulang konfigurasi layanan\nsudo systemctl enable ssh       # aktifkan otomatis saat boot\nsudo systemctl enable --now ssh # enable sekaligus start\nsystemctl status ssh            # ringkasan status dan log terbaru\n```\n\nPerintah `enable` tidak menjalankan layanan, dan `disable` tidak menghentikannya. Itulah sebabnya ada opsi `--now`. Pada Ubuntu, layanan SSH bernama `ssh.service`.\n\n## Membaca log dengan journalctl\n\nSelain status singkat, systemd menyimpan log semua layanan dalam jurnal yang dibaca dengan `journalctl`. Saat layanan gagal berjalan, langkah pertama yang baik adalah melihat `systemctl status` lalu membaca log layanan itu.\n\n```\njournalctl -u ssh              # log milik satu layanan\njournalctl -u ssh -f           # ikuti log secara langsung (Ctrl+C berhenti)\njournalctl -b                  # log sejak booting terakhir\njournalctl -p 3 -n 20          # 20 entri terakhir tingkat galat (err) ke atas\njournalctl --since yesterday   # sejak kemarin\n```\n\n## IP statis dengan netplan\n\nUbuntu Server mengonfigurasi jaringan lewat berkas YAML di `/etc/netplan/`. Buat berkas, misalnya `/etc/netplan/99_config.yaml`. Indentasi memakai spasi, bukan tab.\n\n```\nnetwork:\n  version: 2\n  renderer: networkd\n  ethernets:\n    enp0s3:\n      addresses:\n        - 192.168.10.20/24\n      routes:\n        - to: default\n          via: 192.168.10.1\n      nameservers:\n        addresses:\n          - 192.168.10.1\n```\n\nGanti `enp0s3` dengan nama antarmuka milikmu (lihat dengan `ip link`). Sintaks `to: default` dipakai di versi netplan yang baru; Ubuntu 18.04 belum mengenalinya dan memakai kunci lama `gateway4`. Pastikan tidak ada berkas lain di folder itu yang mengatur antarmuka yang sama.\n\nSaat bekerja lewat SSH, gunakan `sudo netplan try`. Perintah ini menerapkan konfigurasi lalu membatalkannya otomatis bila tidak dikonfirmasi dalam 120 detik, sehingga kamu tidak terkunci dari server. Bila yakin, gunakan `sudo netplan apply`.\n\n## Memeriksa dengan perintah ip\n\n```\nip address show dev enp0s3   # alamat IP antarmuka\nip addr                      # semua antarmuka\nip route show                # tabel rute dan gateway bawaan\nping -c 3 192.168.10.1       # uji hubungan ke gateway\n```\n\n## Ringkas\n\n- `apt update` menyegarkan daftar; `apt upgrade` memasang pembaruan; dpkg bekerja pada berkas .deb.\n- `systemctl start` dan `enable` adalah hal berbeda; `enable --now` melakukan keduanya.\n- `journalctl -u layanan -f` membantu menelusuri masalah layanan.\n- IP statis netplan ditulis dalam YAML di `/etc/netplan/`, gunakan spasi, bukan tab.\n- Uji dengan `netplan try`, verifikasi dengan `ip addr` dan `ip route show`.",
+      "sources": [
+        {
+          "title": "apt(8) man page",
+          "url": "https://www.mankier.com/8/apt"
+        },
+        {
+          "title": "Debian manpages: systemctl(1)",
+          "url": "https://manpages.debian.org/bullseye/systemd/systemctl.1.en.html"
+        },
+        {
+          "title": "journalctl(1) man page",
+          "url": "https://www.mankier.com/1/journalctl"
+        },
+        {
+          "title": "Netplan: How to use static IP addresses",
+          "url": "https://netplan.readthedocs.io/en/latest/using-static-ip-addresses/"
+        },
+        {
+          "title": "Netplan: netplan try",
+          "url": "https://netplan.readthedocs.io/en/latest/netplan-try/"
+        },
+        {
+          "title": "Ubuntu Server: Configuring networks",
+          "url": "https://ubuntu.com/server/docs/explanation/networking/configuring-networks/index.html"
+        }
+      ]
+    },
+    {
+      "id": "as-ssh",
+      "title": "Administrasi jarak jauh dengan SSH",
+      "content": "Tujuan belajar: kamu mampu mengakses server dari jauh dengan SSH secara aman, memakai kunci publik, mengamankan sshd_config, dan memindahkan berkas dengan scp, sftp, serta rsync.\n\n## Konsep SSH\n\nSSH (Secure Shell) memberi sesi terminal terenkripsi ke komputer lain lewat jaringan, menggantikan Telnet yang mengirim data sebagai teks biasa. Server menjalankan daemon `sshd` yang mendengarkan di port 22/tcp secara bawaan. Di Ubuntu, pasang dengan `sudo apt install openssh-server`; unit systemd-nya bernama `ssh.service`.\n\n## Masuk dan memeriksa fingerprint\n\n```\nssh budi@192.168.10.20\nssh -p 2222 budi@server1.example.com   # bila port bukan 22\n```\n\nSaat pertama kali terhubung, ssh menampilkan fingerprint kunci host server dan menanyakan apakah kamu percaya. Jangan langsung menjawab yes. Bandingkan dengan fingerprint asli yang kamu baca langsung di server:\n\n```\nssh-keygen -l -f /etc/ssh/ssh_host_ed25519_key.pub\n```\n\nSetelah dipercaya, kunci host dicatat di `~/.ssh/known_hosts`. Jika suatu hari kunci berubah, ssh memberi peringatan keras; itu bisa berarti server dipasang ulang atau ada pihak yang menyamar, jadi selidiki dulu.\n\n## Autentikasi kunci publik\n\nPasangan kunci terdiri atas kunci privat (rahasia, tetap di komputermu) dan kunci publik (boleh dibagikan).\n\n```\nssh-keygen -t ed25519 -C \"laptop-budi\"\nssh-copy-id budi@192.168.10.20\nssh budi@192.168.10.20\n```\n\n`ssh-keygen` membuat `~/.ssh/id_ed25519` dan `~/.ssh/id_ed25519.pub`. Isi passphrase yang kuat; passphrase yang hilang tidak dapat dipulihkan. `ssh-copy-id` menambahkan kunci publik ke `~/.ssh/authorized_keys` milik pengguna di server. Jangan pernah membagikan berkas privat tanpa akhiran `.pub`.\n\n## Opsi sshd_config yang aman\n\nKonfigurasi ada di `/etc/ssh/sshd_config`. Di Ubuntu, berkas dalam `/etc/ssh/sshd_config.d/` dimuat di awal dan nilai pertama yang terbaca yang dipakai, jadi snippet bisa menimpa berkas utama.\n\n```\nPermitRootLogin no\nPasswordAuthentication no\nPubkeyAuthentication yes\nAllowUsers budi sari\n```\n\n- `PermitRootLogin`: bawaan versi OpenSSH terbaru adalah `prohibit-password`; `no` menolak login root sama sekali.\n- `PasswordAuthentication`: bawaannya `yes`. Ubah ke `no` hanya setelah login dengan kunci terbukti berhasil.\n- `AllowUsers`: hanya nama yang terdaftar yang boleh login.\n\nSelalu uji sintaks dengan `sudo sshd -t`, lalu `sudo systemctl restart ssh`. Pertahankan satu sesi lama tetap terbuka sampai kamu berhasil login dari sesi baru, agar tidak terkunci.\n\n## Memindahkan berkas\n\n```\nscp laporan.txt budi@192.168.10.20:/home/budi/\nscp -P 2222 -r folder/ budi@server1.example.com:/tmp/\nsftp budi@192.168.10.20\nrsync -avz --dry-run proyek/ budi@192.168.10.20:/home/budi/proyek/\n```\n\nPada scp, port ditulis dengan `-P` huruf besar. Sejak OpenSSH 9.0, scp memakai protokol SFTP secara bawaan. `rsync -a` menyalin sambil menjaga izin dan waktu, dan hanya mengirim perbedaan. Tanda garis miring di akhir sumber (`proyek/`) berarti isi folder yang disalin. Gunakan `--dry-run` untuk simulasi sebelum menyalin sungguhan, dan berhati-hati dengan opsi `--delete`.\n\n## Tunnel singkat\n\nPort forwarding lokal meneruskan port di komputermu lewat SSH ke tujuan di sisi server:\n\n```\nssh -N -L 8080:127.0.0.1:80 budi@192.168.10.20\n```\n\nSekarang `http://localhost:8080` di komputermu mengakses web server yang hanya terbuka di localhost server. Opsi `-N` berarti tidak menjalankan perintah jarak jauh.\n\n## Ringkas\n\n- SSH memakai port 22/tcp dan mengenkripsi sesi; verifikasi fingerprint saat koneksi pertama.\n- Gunakan kunci ed25519 dengan passphrase, dan pasang lewat `ssh-copy-id`.\n- Tutup login root dan, setelah kunci berfungsi, matikan autentikasi sandi.\n- Uji dengan `sshd -t` dan jangan tutup sesi lama sebelum sesi baru berhasil.\n- scp, sftp, dan rsync memindahkan berkas lewat SSH; tunnel `-L` meneruskan port secara aman.",
+      "sources": [
+        {
+          "title": "man7: sshd_config(5)",
+          "url": "https://www.man7.org/linux/man-pages/man5/sshd_config.5.html"
+        },
+        {
+          "title": "man7: ssh-copy-id(1)",
+          "url": "https://www.man7.org/linux/man-pages/man1/ssh-copy-id.1.html"
+        },
+        {
+          "title": "ssh(1) man page",
+          "url": "https://www.mankier.com/1/ssh"
+        },
+        {
+          "title": "ssh-keygen(1) man page",
+          "url": "https://www.mankier.com/1/ssh-keygen"
+        },
+        {
+          "title": "scp(1) man page",
+          "url": "https://www.mankier.com/1/scp"
+        },
+        {
+          "title": "man7: rsync(1)",
+          "url": "https://man7.org/linux/man-pages/man1/rsync.1.html"
+        },
+        {
+          "title": "Ubuntu Server: OpenSSH server",
+          "url": "https://ubuntu.com/server/docs/how-to/security/openssh-server/"
+        }
+      ]
+    }
+  ]
+}

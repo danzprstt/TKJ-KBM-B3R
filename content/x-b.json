@@ -1,0 +1,159 @@
+{
+  "subject": "seed-jaringan-dasar",
+  "materials": [
+    {
+      "id": "jd-ipv4",
+      "title": "Alamat IPv4",
+      "scene": "ipv4",
+      "content": "Tujuan belajar: kamu mampu membaca alamat IPv4, memisahkan bagian network dan host dengan subnet mask, serta mengenali alamat privat, loopback, APIPA, alamat jaringan, dan broadcast.\n\n## Format alamat IPv4\n\nAlamat IPv4 panjangnya 32 bit. Supaya mudah dibaca, 32 bit itu dibagi menjadi empat kelompok 8 bit (oktet) dan setiap oktet ditulis sebagai angka desimal 0-255, dipisah titik. Inilah notasi dotted-decimal. Contoh:\n\n```\n192.168.1.130\n11000000.10101000.00000001.10000010\n```\n\nAlamat terdiri atas dua bagian: bagian network (identitas jaringan) dan bagian host (identitas perangkat di jaringan itu). Subnet mask menentukan batas keduanya. Bit 1 pada mask menandai bagian network, bit 0 menandai bagian host. Mask 255.255.255.0 berarti 24 bit pertama adalah network, ditulis singkat /24.\n\n## Kelas dan classless\n\nDulu alamat dibagi menjadi kelas. Kelas A (oktet pertama 1-126) memakai /8, kelas B (128-191) memakai /16, kelas C (192-223) memakai /24, kelas D (224-239) untuk multicast, dan kelas E (240-255) dicadangkan. Sistem ini kaku karena hanya ada tiga ukuran jaringan. Karena itu internet beralih ke CIDR (classless): panjang prefix ditulis eksplisit sehingga blok boleh berukuran pangkat dua apa pun. Kelas masih berguna sebagai konteks sejarah, tetapi perangkat modern hanya memakai prefix atau mask.\n\n## Alamat jaringan, broadcast, dan host\n\nPada setiap subnet ada dua alamat khusus. Alamat jaringan adalah alamat dengan semua bit host bernilai 0, dan alamat broadcast adalah alamat dengan semua bit host bernilai 1. Keduanya tidak dipasang pada perangkat. Alamat jaringan didapat dengan operasi AND antara IP dan mask.\n\nContoh 192.168.1.130/24: alamat jaringan 192.168.1.0, broadcast 192.168.1.255, dan host yang bisa dipakai 192.168.1.1 sampai 192.168.1.254.\n\n## Alamat khusus yang wajib dikenal\n\n- Privat (RFC 1918): 10.0.0.0/8, 172.16.0.0/12 (172.16.0.0 sampai 172.31.255.255), dan 192.168.0.0/16. Alamat ini tidak diroute di internet publik dan boleh dipakai berulang di banyak organisasi. Untuk keluar ke internet dipakai NAT.\n- Loopback: 127.0.0.0/8, paling sering 127.0.0.1 (localhost). Paket ke alamat ini tidak keluar dari perangkat sendiri, berguna untuk menguji tumpukan TCP/IP lokal.\n- APIPA / link-local: 169.254.0.0/16 (RFC 3927). Jika klien DHCP tidak mendapat jawaban, sistem memilih sendiri alamat dari rentang ini setelah mengecek bentrok lewat ARP. Bila PC-mu memakai 169.254.x.x, curigai DHCP bermasalah atau kabel/Wi-Fi belum tersambung ke jaringan yang benar.\n- Alamat dokumentasi: 203.0.113.0/24 disediakan khusus untuk contoh dan tidak dipakai di jaringan nyata.\n\n## Mencoba di lab sendiri\n\nLihat alamat dan prefix perangkatmu:\n\n```\nip -4 addr show\nipconfig\n```\n\nPada Linux, `192.168.1.130/24` di keluaran `ip` berarti alamat dan prefix sekaligus. Pada Windows, mask tampil terpisah sebagai Subnet Mask.\n\n## Ringkas\n\n- IPv4 adalah 32 bit, ditulis empat oktet desimal; subnet mask atau prefix memisahkan bagian network dan host.\n- Alamat jaringan (semua bit host 0) dan broadcast (semua bit host 1) tidak bisa dipasang pada perangkat.\n- Kelas A/B/C adalah sejarah; praktik sekarang classless dengan notasi CIDR.\n- Ingat blok privat RFC 1918, loopback 127.0.0.0/8, dan APIPA 169.254.0.0/16 beserta artinya saat troubleshooting.\n",
+      "sources": [
+        {
+          "title": "RFC 1918: Address Allocation for Private Internets",
+          "url": "https://www.rfc-editor.org/rfc/rfc1918"
+        },
+        {
+          "title": "RFC 4632: CIDR",
+          "url": "https://datatracker.ietf.org/doc/html/rfc4632"
+        },
+        {
+          "title": "RFC 3927: IPv4 Link-Local Addresses",
+          "url": "https://www.rfc-editor.org/rfc/rfc3927.txt"
+        },
+        {
+          "title": "IANA IPv4 Special-Purpose Address Registry",
+          "url": "https://www.iana.org/assignments/iana-ipv4-special-registry/"
+        },
+        {
+          "title": "RFC 1122: Requirements for Internet Hosts",
+          "url": "https://rfc-editor.org/rfc/rfc1122.html"
+        }
+      ]
+    },
+    {
+      "id": "jd-subnetting",
+      "title": "Subnetting dan CIDR",
+      "scene": "ipv4",
+      "content": "Tujuan belajar: kamu mampu menghitung jumlah host, block size, alamat jaringan, dan broadcast dari notasi prefix, lalu membagi satu blok menjadi beberapa subnet.\n\n## Notasi prefix dan jumlah host\n\nNotasi CIDR menulis alamat diikuti garis miring dan jumlah bit network, misalnya 192.168.1.0/26. Jika n adalah jumlah bit host (32 dikurangi prefix), maka jumlah alamat adalah 2^n dan jumlah host yang bisa dipakai adalah 2^n - 2, karena alamat jaringan dan broadcast tidak dipakai.\n\n```\n/24  255.255.255.0    256 alamat   254 host\n/25  255.255.255.128  128 alamat   126 host\n/26  255.255.255.192   64 alamat    62 host\n/27  255.255.255.224   32 alamat    30 host\n/28  255.255.255.240   16 alamat    14 host\n/29  255.255.255.248    8 alamat     6 host\n/30  255.255.255.252    4 alamat     2 host\n```\n\nBlock size adalah 256 dikurangi nilai oktet mask yang berubah. Untuk /26 oktet terakhir mask 192, jadi block size 256 - 192 = 64. Subnet dimulai pada kelipatan 64.\n\n## Membagi 192.168.1.0/24 menjadi 4 subnet /26\n\nMeminjam 2 bit host menghasilkan 4 subnet (2^2) berukuran 64 alamat:\n\n```\n192.168.1.0/26    host .1-.62     broadcast .63\n192.168.1.64/26   host .65-.126   broadcast .127\n192.168.1.128/26  host .129-.190  broadcast .191\n192.168.1.192/26  host .193-.254  broadcast .255\n```\n\nAlamat 192.168.1.130/26 berada di subnet 192.168.1.128 karena 130 terletak di antara 128 dan 191. Broadcast-nya 192.168.1.191. Caranya: bagi 130 dengan 64, hasil bulat 2, kalikan 64 menjadi 128 sebagai alamat jaringan, lalu broadcast adalah alamat jaringan berikutnya (192) dikurangi 1.\n\n## Subnet /30 dan VLSM\n\nTautan titik-ke-titik antara dua router hanya butuh dua alamat, sehingga /30 (2 host) pas dipakai. VLSM (Variable Length Subnet Mask) berarti tiap subnet boleh punya panjang prefix berbeda sesuai kebutuhan. Contoh memecah 192.168.10.0/24: LAN A butuh 100 host menjadi 192.168.10.0/25, LAN B butuh 50 host menjadi 192.168.10.128/26, LAN C butuh 20 host menjadi 192.168.10.192/27, dan tautan router menjadi 192.168.10.224/30. Alokasikan dari kebutuhan terbesar agar blok tidak saling tumpang tindih.\n\n## Catatan /31 dan /32\n\nMenurut RFC 3021, prefix /31 boleh dipakai pada tautan titik-ke-titik: kedua alamatnya dipakai sebagai alamat host, tanpa alamat jaringan dan broadcast, sehingga hemat. Kedua ujung tautan harus mendukungnya. Prefix /32 menunjuk satu alamat tunggal, sering dipakai untuk rute ke satu host.\n\n## Latihan dan pembahasan\n\nSoal 1: tentukan alamat jaringan, broadcast, dan rentang host untuk 10.20.30.77/28. Block size 16. Kelipatan 16 terbesar yang tidak melebihi 77 adalah 64. Jaringan 10.20.30.64, broadcast 10.20.30.79, host .65 sampai .78 (14 host).\n\nSoal 2: subnet minimal untuk 30 host? Dibutuhkan 2^n - 2 >= 30, maka n = 5 (30 host tepat), jadi /27.\n\nSoal 3: 172.16.5.200 dengan mask 255.255.255.224. Mask itu /27 dengan block size 32. Kelipatan 32 terbesar di bawah 200 adalah 192, jadi jaringan 172.16.5.192 dan broadcast 172.16.5.223.\n\n## Ringkas\n\n- Host yang bisa dipakai = 2^n - 2, dengan n jumlah bit host.\n- Block size = 256 dikurangi nilai oktet mask yang berubah; alamat jaringan selalu kelipatan block size.\n- 192.168.1.130/26 ada di subnet 192.168.1.128 dengan broadcast 192.168.1.191.\n- /30 cocok untuk titik-ke-titik; /31 (RFC 3021) lebih hemat; VLSM mengalokasikan prefix sesuai kebutuhan.\n",
+      "sources": [
+        {
+          "title": "RFC 4632: CIDR",
+          "url": "https://datatracker.ietf.org/doc/html/rfc4632"
+        },
+        {
+          "title": "RFC 3021: 31-Bit Prefixes on IPv4 Point-to-Point Links",
+          "url": "https://www.rfc-editor.org/rfc/rfc3021"
+        },
+        {
+          "title": "Cloudflare Learning: What is a subnet?",
+          "url": "https://www.cloudflare.com/learning/network-layer/what-is-a-subnet"
+        }
+      ]
+    },
+    {
+      "id": "jd-ipv6",
+      "title": "IPv6 dasar",
+      "content": "Tujuan belajar: kamu mampu menulis dan menyingkat alamat IPv6, mengenali jenis alamatnya, dan memahami prefix /64, SLAAC, serta dual stack.\n\n## Format dan aturan penyingkatan\n\nAlamat IPv6 panjangnya 128 bit, ditulis sebagai delapan kelompok heksadesimal 16 bit yang dipisah titik dua. Semua contoh di sini memakai prefix dokumentasi 2001:db8::/32 (RFC 3849) agar aman.\n\n```\n2001:0db8:0000:0000:0000:0000:0000:0001\n2001:db8::1\n```\n\nAturan penyingkatan:\n\n- Nol di depan setiap kelompok boleh dibuang (0db8 menjadi db8), tetapi tiap kelompok minimal satu digit.\n- Satu atau lebih kelompok nol berurutan boleh diganti `::`, dan hanya boleh sekali per alamat.\n- Rekomendasi RFC 5952: gunakan huruf kecil, pilih deretan nol terpanjang untuk `::`, dan jangan memakai `::` untuk satu kelompok nol saja.\n\nContoh: 2001:db8:0:1:0:0:0:5 ditulis 2001:db8:0:1::5.\n\n## Jenis alamat\n\n- Global unicast: alamat publik yang bisa diroute di internet, contoh 2001:db8:10:1::25.\n- Link-local fe80::/10: hanya berlaku di satu segmen jaringan dan tidak diteruskan router. Setiap antarmuka IPv6 membuatnya otomatis.\n- ULA fc00::/7 (RFC 4193): mirip alamat privat IPv4, tidak diharapkan diroute di internet global. Yang dipakai praktis berawalan fd00::/8 dengan 40 bit ID acak.\n- Multicast ff00::/8: satu paket ke banyak penerima, misalnya ff02::1 untuk semua node di segmen.\n- Loopback ::1 dan alamat tak ditentukan ::.\n\nIPv6 tidak punya broadcast; fungsinya diambil alih multicast. Fungsi ARP juga digantikan Neighbor Discovery.\n\n## Prefix /64 dan SLAAC\n\nBagian akhir alamat unicast berukuran 64 bit sebagai interface identifier, sehingga subnet LAN umumnya /64. Contoh 2001:db8:acad:1::/64 berarti 64 bit pertama adalah jaringan.\n\nPada SLAAC (Stateless Address Autoconfiguration, RFC 4862), perangkat lebih dulu membentuk alamat link-local fe80::/10. Router lalu mengumumkan prefix lewat Router Advertisement, dan perangkat menyusun alamat global sendiri dengan menambahkan interface identifier ke prefix itu. Sebelum dipakai, alamat dicek bentrok lewat Duplicate Address Detection. Tidak perlu server DHCP untuk alamat dasar.\n\n## Dual stack\n\nDual stack berarti perangkat menjalankan IPv4 dan IPv6 sekaligus. Alamatnya diperoleh dengan mekanisme masing-masing, dan resolver DNS menangani record A (IPv4) serta AAAA (IPv6). Masa transisi sekarang kebanyakan memakai cara ini.\n\n## Mencoba di lab sendiri\n\n```\nip -6 addr show\nping -6 ::1\n```\n\nPada Windows gunakan `ipconfig` dan `ping -6 ::1`. Perhatikan alamat fe80:: yang ada di setiap antarmuka.\n\n## Ringkas\n\n- IPv6 berpanjang 128 bit; singkat dengan membuang nol di depan dan satu `::`.\n- Jenis utama: global unicast, link-local fe80::/10, ULA fc00::/7, multicast ff00::/8.\n- Subnet LAN umumnya /64; SLAAC membentuk alamat dari prefix Router Advertisement.\n- Tidak ada broadcast di IPv6; dual stack menjalankan IPv4 dan IPv6 bersamaan.\n",
+      "sources": [
+        {
+          "title": "RFC 4291: IPv6 Addressing Architecture",
+          "url": "https://rfc-editor.org/rfc/rfc4291.html"
+        },
+        {
+          "title": "RFC 5952: IPv6 Address Text Representation",
+          "url": "https://rfc-editor.org/rfc/rfc5952"
+        },
+        {
+          "title": "RFC 4193: Unique Local IPv6 Unicast Addresses",
+          "url": "https://rfc-editor.org/rfc/rfc4193.html"
+        },
+        {
+          "title": "RFC 3849: IPv6 Documentation Prefix",
+          "url": "https://datatracker.ietf.org/doc/html/rfc3849"
+        },
+        {
+          "title": "RFC 4862: IPv6 SLAAC",
+          "url": "https://datatracker.ietf.org/doc/rfc4862/"
+        },
+        {
+          "title": "RFC 4213: Dual Stack",
+          "url": "https://rfc-editor.org/rfc/rfc4213"
+        }
+      ]
+    },
+    {
+      "id": "jd-paket",
+      "title": "Perjalanan paket: ARP dan gateway",
+      "scene": "packet",
+      "content": "Tujuan belajar: kamu mampu menjelaskan langkah paket dari PC ke server di internet, peran ARP dan default gateway, serta apa yang berubah dan tidak berubah di setiap hop.\n\n## Skenario\n\nPC kamu 192.168.1.10/24 dengan default gateway 192.168.1.1 (router rumah). Server tujuan memakai alamat contoh 203.0.113.80 dan router rumah memiliki alamat publik contoh 203.0.113.5. Jalurnya: PC, switch, router, internet, server.\n\n## Langkah demi langkah\n\n1. PC membandingkan alamat tujuan dengan jaringannya sendiri memakai mask /24. 203.0.113.80 jelas di luar 192.168.1.0/24, jadi paket harus diserahkan ke default gateway.\n2. PC butuh MAC address gateway. Ia menyiarkan ARP request ke ff:ff:ff:ff:ff:ff, yang isinya kira-kira \"siapa pemilik 192.168.1.1?\". Gateway membalas langsung (unicast) dengan MAC-nya, dan PC menyimpannya di ARP cache.\n3. PC membuat paket IP (sumber 192.168.1.10, tujuan 203.0.113.80, TTL awal misalnya 64) lalu membungkusnya dalam frame dengan MAC tujuan milik gateway. Switch hanya meneruskan frame berdasarkan MAC dan tidak mengubah IP maupun TTL.\n4. Router membuka frame, menurunkan TTL satu (64 menjadi 63), mencari rute, lalu membungkus ulang paket dalam frame baru untuk hop berikutnya dengan MAC sumber dan tujuan yang baru.\n5. Pola yang sama berulang di tiap router sampai server. Jika TTL mencapai 0, router membuang paket dan melapor lewat ICMP Time Exceeded. Inilah dasar traceroute.\n\nKesimpulannya: MAC berubah di setiap hop, IP tujuan tetap, dan TTL turun satu per router. MAC hanya berlaku di satu segmen jaringan.\n\n## NAT di router rumah\n\nAlamat 192.168.1.10 adalah alamat privat. Saat paket keluar, router rumah melakukan NAT (jenis NAPT): mengganti alamat sumber menjadi alamat publiknya dan menetapkan port sumber unik. Balasan dari server dicocokkan ke tabel NAT lalu dikembalikan ke PC yang tepat, sehingga banyak perangkat berbagi satu alamat publik.\n\n## Mencoba di lab sendiri\n\nLihat gateway dan cache ARP setelah kamu mengakses perangkat lain di LAN:\n\n```\nip route show\nip neigh\narp -a\n```\n\nContoh keluaran:\n\n```\ndefault via 192.168.1.1 dev eth0\n192.168.1.1 dev eth0 lladdr 52:54:00:11:22:01 REACHABLE\n```\n\nPada Windows, `arp -a` menampilkan kolom Internet Address, Physical Address, dan Type. Perhatikan bahwa yang tercatat di tabel ARP adalah MAC gateway, bukan MAC server di internet. Status seperti REACHABLE, STALE, dan FAILED pada `ip neigh` menunjukkan seberapa baru entri itu terverifikasi.\n\n## Ringkas\n\n- Tujuan di subnet sama dikirim langsung; di luar subnet dikirim ke default gateway.\n- ARP menerjemahkan IP menjadi MAC lewat broadcast request dan unicast reply.\n- Di tiap hop MAC berganti, IP tujuan tetap, dan TTL berkurang satu.\n- Router rumah memakai NAT untuk menukar alamat privat dengan alamat publik.\n",
+      "sources": [
+        {
+          "title": "RFC 826: Ethernet Address Resolution Protocol",
+          "url": "https://www.rfc-editor.org/rfc/rfc826"
+        },
+        {
+          "title": "RFC 3022: Traditional NAT",
+          "url": "https://www.rfc-editor.org/rfc/rfc3022"
+        },
+        {
+          "title": "man7: ip-neighbour(8)",
+          "url": "https://man7.org/linux/man-pages/man8/ip-neighbour.8.html"
+        },
+        {
+          "title": "Microsoft Learn: arp",
+          "url": "https://learn.microsoft.com/uk-ua/windows-server/administration/windows-commands/arp"
+        },
+        {
+          "title": "man7: traceroute(8)",
+          "url": "https://man7.org/linux/man-pages/man8/traceroute.8.html"
+        }
+      ]
+    },
+    {
+      "id": "jd-diagnosa",
+      "title": "Perintah diagnosa jaringan",
+      "content": "Tujuan belajar: kamu mampu memakai perintah dasar diagnosa jaringan di Windows dan Linux, membaca keluarannya, dan mengecek masalah secara berurutan dari bawah ke atas.\n\n## Perintah dan cara membacanya\n\nping memakai ICMP Echo Request dan menunggu Echo Reply, sehingga menguji keterjangkauan dan waktu tempuh (RTT). Windows mengirim 4 paket secara bawaan (ubah dengan `-n`, atau `-t` untuk terus-menerus); Linux terus mengirim sampai dihentikan Ctrl+C kecuali memakai `-c`.\n\n```\nping -c 4 192.168.1.1\n64 bytes from 192.168.1.1: icmp_seq=1 ttl=64 time=0.61 ms\n4 packets transmitted, 4 received, 0% packet loss\n```\n\nLihat angka packet loss dan time. Request timed out berarti tidak ada balasan dalam batas waktu (bawaan Windows 4000 ms). Perlu diingat sebagian perangkat memang memblokir ICMP.\n\ntracert (Windows) dan traceroute (Linux) memetakan jalur dengan mengirim paket ber-TTL 1, 2, 3, dan seterusnya; tiap router yang menurunkan TTL ke 0 membalas ICMP Time Exceeded. Tiga kolom waktu adalah tiga probe per hop. Tanda `*` berarti tidak ada balasan; satu hop timeout di tengah belum tentu masalah bila hop berikutnya tetap menjawab.\n\n```\ntracert -d example.com\ntraceroute -n example.com\n```\n\nipconfig /all (Windows) serta `ip addr` dan `ip route` (Linux) menampilkan IP, mask atau prefix, gateway, dan DNS. Pastikan alamatmu bukan 169.254.x.x dan ada rute `default via` menuju gateway.\n\nnslookup dan dig menguji DNS:\n\n```\nnslookup example.com\ndig example.com\ndig +short example.com\ndig @192.168.1.1 example.com\n```\n\nDengan `@server` kamu memilih server DNS yang ditanya. Jika ping ke IP berhasil tetapi ke nama gagal, masalahnya hampir pasti di DNS.\n\nnetstat dan ss menampilkan koneksi serta port yang sedang listen. `netstat -ano` di Windows menampilkan PID, sedangkan `ss -tuln` di Linux menampilkan port TCP dan UDP yang listen secara numerik (tambahkan `-p` untuk proses).\n\narp -a atau `ip neigh` menampilkan pasangan IP dan MAC tetangga di LAN. Gateway yang berstatus FAILED atau tidak muncul menandakan masalah di lapisan 2.\n\n## Urutan pengecekan dari bawah ke atas\n\n1. Fisik: kabel, lampu port, Wi-Fi tersambung.\n2. Alamat: `ipconfig` atau `ip addr`; hindari 169.254.x.x dan periksa mask.\n3. Gateway: `ping` ke gateway; cek `ip neigh` atau `arp -a`.\n4. Internet: `ping` ke IP publik (misalnya DNS resolver pilihanmu).\n5. DNS: `nslookup example.com` atau `dig example.com`.\n6. Jalur: `tracert` atau `traceroute` untuk melihat hop tempat terputus.\n7. Layanan: `ss -tuln` atau `netstat -ano` untuk memastikan port server listen.\n\n## Ringkas\n\n- ping menguji keterjangkauan via ICMP; tracert/traceroute memetakan hop lewat TTL.\n- ipconfig, ip addr, dan ip route menunjukkan IP, gateway, dan rute perangkatmu.\n- nslookup dan dig memeriksa DNS; ss dan netstat memeriksa port dan koneksi; arp/ip neigh memeriksa MAC tetangga.\n- Periksa dari lapisan bawah (kabel, IP, gateway) ke atas (DNS, layanan) agar penyebab cepat ketemu.\n",
+      "sources": [
+        {
+          "title": "Linux man7: ping(8)",
+          "url": "https://man7.org/linux/man-pages/man8/ping.8.html"
+        },
+        {
+          "title": "Microsoft Learn: ping",
+          "url": "https://learn.microsoft.com/sv-se/windows-server/administration/windows-commands/ping"
+        },
+        {
+          "title": "Microsoft Learn: tracert",
+          "url": "https://learn.microsoft.com/windows-server/administration/windows-commands/tracert"
+        },
+        {
+          "title": "Linux man7: traceroute(8)",
+          "url": "https://man7.org/linux/man-pages/man8/traceroute.8.html"
+        },
+        {
+          "title": "Microsoft Learn: ipconfig",
+          "url": "https://learn.microsoft.com/windows-server/administration/windows-commands/ipconfig"
+        },
+        {
+          "title": "Microsoft Learn: nslookup",
+          "url": "https://learn.microsoft.com/windows-server/administration/windows-commands/nslookup"
+        },
+        {
+          "title": "dig(1) manual",
+          "url": "https://man.archlinux.org/man/extra/bind/dig.1.en"
+        },
+        {
+          "title": "Microsoft Learn: netstat",
+          "url": "https://learn.microsoft.com/windows-server/administration/windows-commands/netstat"
+        },
+        {
+          "title": "Linux man7: ss(8)",
+          "url": "https://man7.org/linux/man-pages/man8/ss.8.html"
+        },
+        {
+          "title": "Linux man7: ip-route(8)",
+          "url": "https://man7.org/linux/man-pages/./man8/ip-route.8.html"
+        }
+      ]
+    }
+  ]
+}
