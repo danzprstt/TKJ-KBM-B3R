@@ -359,6 +359,64 @@ export const SCENES = {
     ],
   },
 
+  hdd: {
+    title: "Hard disk dari dalam",
+    alt: "Ilustrasi 3D hard disk terbuka: piringan, track dan sektor, head, aktuator voice coil, papan controller, dan konektor SATA",
+    steps: [
+      { title: "HDD tertutup", text: "HDD 3,5 inci dibungkus rapat. Jangan dibuka di ruang biasa karena debu merusak head." },
+      { title: "Penutup dilepas", text: "Base aluminium menahan semua mekanik. Penutup dibaut agar bagian dalam tetap bersih." },
+      { title: "Piringan berputar", text: "Spindle motor memutar piringan magnetik, umumnya 5.400 atau 7.200 RPM." },
+      { title: "Track dan sektor", text: "Data tersusun dalam cincin (track) yang dibagi menjadi sektor. Sektor lama 512 byte, format modern 4096 byte." },
+      { title: "Head dan aktuator", text: "Head melayang tipis di atas piringan. Voice coil dan magnet menggerakkan lengan ke track yang dituju." },
+      { title: "Head diparkir", text: "Saat berhenti, head digeser ke area parkir agar tidak menyentuh area data." },
+      { title: "Papan controller", text: "Prosesor sinyal, cache DRAM, dan driver motor. Papan ini terpasang di bawah base." },
+      { title: "Konektor SATA", text: "Satu konektor data 7 pin dan satu konektor daya 15 pin." },
+    ],
+  },
+
+  ssd: {
+    title: "SSD dari dalam",
+    alt: "Ilustrasi 3D SSD SATA terbuka: chip NAND bertumpuk, jenis cell, controller, cache DRAM, wear leveling, dan perbandingan SATA dengan NVMe",
+    steps: [
+      { title: "SSD tertutup", text: "SSD 2,5 inci tanpa bagian bergerak. Casing hanya pelindung." },
+      { title: "Casing dibuka", text: "Di dalamnya hanya satu papan kecil berisi chip dan konektor SATA." },
+      { title: "Chip NAND", text: "Data disimpan di chip NAND flash. Cell-nya ditumpuk ke atas (3D NAND) untuk menambah kapasitas." },
+      { title: "Bit per cell", text: "SLC 1 bit, MLC 2, TLC 3, QLC 4. Makin banyak bit: murah, tetapi lebih lambat dan kurang awet." },
+      { title: "Controller", text: "Otak SSD: koreksi kesalahan, menandai blok rusak, dan membagi penulisan ke semua chip." },
+      { title: "Cache DRAM", text: "Menyimpan tabel pemetaan alamat logis ke lokasi fisik. Sebagian SSD tidak punya DRAM." },
+      { title: "Wear leveling", text: "Penulisan disebar merata supaya tidak ada blok yang cepat aus." },
+      { title: "SATA dan NVMe", text: "SATA sekitar 600 MB/s. NVMe lewat PCIe jauh lebih cepat." },
+    ],
+  },
+
+  gpu: {
+    title: "Kartu grafis (GPU)",
+    alt: "Ilustrasi 3D kartu grafis terurai: shroud dan kipas, heatsink dengan heat pipe, PCB dengan chip GPU dan VRAM, konektor daya, port, dan kontak PCIe",
+    steps: [
+      { title: "Kartu utuh", text: "Empat lapisan: backplate, PCB, heatsink, dan shroud berkipas." },
+      { title: "Kipas dan shroud", text: "Shroud memandu udara dari kipas ke sirip heatsink." },
+      { title: "Heatsink dan heat pipe", text: "Plat tembaga menyentuh GPU. Heat pipe membawa panas ke sirip aluminium." },
+      { title: "GPU dan VRAM", text: "Chip GPU di tengah, chip memori GDDR mengelilinginya, regulator tegangan (VRM) di sisi." },
+      { title: "Daya", text: "Slot PCIe memberi hingga 75 W. Konektor 6-pin 75 W dan 8-pin 150 W dari PSU." },
+      { title: "Port keluaran", text: "HDMI dan DisplayPort berada di braket yang dipasang ke casing." },
+      { title: "Konektor PCIe x16", text: "Kontak emas masuk ke slot PCIe motherboard untuk data." },
+    ],
+  },
+
+  cooling: {
+    title: "Pendinginan dan aliran udara",
+    alt: "Ilustrasi 3D jalur panas CPU melalui pasta termal, heatsink dan heat pipe, kipas, aliran udara casing, pendingin cair AIO, dan grafik thermal throttling",
+    steps: [
+      { title: "Sumber panas", text: "CPU menghasilkan panas saat bekerja. Panas harus dibuang agar CPU tidak rusak." },
+      { title: "Pasta termal", text: "Selapis tipis pasta mengisi celah udara mikro antara CPU dan dasar heatsink." },
+      { title: "Heatsink dan heat pipe", text: "Dasar tembaga menyerap panas. Cairan di heat pipe membawanya naik ke sirip." },
+      { title: "Kipas heatsink", text: "Kipas meniupkan udara melewati sirip dan membawa panas pergi." },
+      { title: "Aliran udara casing", text: "Udara dingin masuk dari depan, udara panas keluar dari belakang dan atas." },
+      { title: "Pendingin cair (AIO)", text: "Blok pompa di CPU mengalirkan cairan lewat selang ke radiator berkipas." },
+      { title: "Thermal throttling", text: "Jika suhu melewati batas, CPU menurunkan clock. Debu dan pasta lama memperburuknya." },
+    ],
+  },
+
   storage: {
     title: "HDD, SSD SATA, dan SSD M.2",
     alt: "Ilustrasi 3D HDD terbuka dengan piringan dan head, SSD SATA dengan chip NAND, dan SSD M.2 NVMe",

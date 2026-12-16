@@ -1011,6 +1011,172 @@ textarea:focus-visible {
   color: var(--on-kelas);
   box-shadow: 3px 3px 0 var(--ink);
 }
+.lesson3d-head .lesson3d-expand {
+  margin-left: auto;
+}
+.lesson3d-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.6rem;
+  padding: 0.6rem 1rem;
+  background: var(--card);
+  border-top: 2px solid var(--ink);
+}
+.lesson3d-tools .scene-note {
+  flex: 1 1 14rem;
+  background: transparent;
+  color: var(--muted);
+  padding: 0;
+}
+.lesson3d .slider {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.lesson3d .slider span {
+  min-width: 5.5rem;
+}
+.lesson3d .slider input[type="range"] {
+  width: 11rem;
+  max-width: 40vw;
+  height: 1.75rem;
+  accent-color: var(--kelas);
+  cursor: pointer;
+}
+.lesson3d .slider-step {
+  flex: 1 1 100%;
+}
+.lesson3d .slider-step input[type="range"] {
+  flex: 1;
+  width: auto;
+  max-width: none;
+}
+.lesson3d input[type="range"]:focus-visible,
+.lesson3d button:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+
+/* Panel: di mode biasa mengalir di bawah stage; di mode diperbesar mengambang */
+.lesson3d {
+  display: flex;
+  flex-direction: column;
+}
+.lesson3d-panel {
+  display: contents;
+}
+.lesson3d-head { order: 0; }
+.lesson3d-stage { order: 1; }
+.lesson3d-tools { order: 2; }
+.lesson3d-caption { order: 3; }
+.lesson3d-controls { order: 4; }
+.lesson3d-head .grip {
+  display: none;
+}
+
+/* Mode diperbesar: ilustrasi memenuhi layar, panel penjelasan mengambang di kanan */
+.lesson3d.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  margin: 0;
+  border: 0;
+  box-shadow: none;
+  background: var(--ink);
+  display: block;
+  overflow: hidden;
+}
+.lesson3d.expanded .lesson3d-stage {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+.lesson3d.expanded .lesson3d-panel {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  top: 1rem;
+  left: max(0.5rem, calc(100% - 25rem));
+  width: min(24rem, calc(100% - 1rem));
+  min-width: 17rem;
+  max-width: calc(100vw - 1rem);
+  max-height: calc(100% - 2rem);
+  overflow: auto;
+  resize: both;
+  background: var(--card);
+  border: var(--border);
+  box-shadow: 6px 6px 0 var(--ink);
+}
+.lesson3d.expanded .lesson3d-panel.folded > :not(.lesson3d-head) {
+  display: none;
+}
+.lesson3d.expanded .lesson3d-panel.folded {
+  resize: none;
+  min-height: 0;
+}
+.lesson3d.expanded .lesson3d-head {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+.lesson3d.expanded .lesson3d-head:active {
+  cursor: grabbing;
+}
+.lesson3d.expanded .lesson3d-head h3 {
+  font-size: 1.05rem;
+  flex: 1 1 100%;
+  order: 3;
+}
+.lesson3d.expanded .lesson3d-head .grip {
+  display: inline-block;
+  font-weight: 700;
+  letter-spacing: -0.15em;
+}
+.lesson3d.expanded .lesson3d-head .meta {
+  flex: 1;
+}
+.lesson3d.expanded .lesson3d-head .lesson3d-expand {
+  margin-left: 0;
+}
+.lesson3d.expanded .lesson3d-caption {
+  min-height: 0;
+  padding: 0.75rem 1rem;
+}
+.lesson3d.expanded .lesson3d-caption h4 {
+  margin: 0 0 0.25rem;
+}
+.lesson3d.expanded .lesson3d-controls {
+  gap: 0.5rem;
+  padding: 0.6rem 1rem 0.8rem;
+}
+.lesson3d.expanded .steps {
+  order: 5;
+  flex: 1 1 100%;
+}
+.lesson3d.expanded .step-dot {
+  width: 2.1rem;
+  height: 2.1rem;
+}
+.lesson3d.expanded .lesson3d-note {
+  color: var(--paper);
+}
+@media (max-width: 640px) {
+  .lesson3d.expanded .lesson3d-panel {
+    top: auto;
+    bottom: 0.5rem;
+    left: 0.5rem;
+    max-height: 55%;
+  }
+}
 .lesson3d-loading {
   height: 360px;
   margin-bottom: 2rem;

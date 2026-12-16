@@ -90,18 +90,50 @@
         ]
       },
       {
-        "id": "kk-psu",
-        "title": "Power supply (PSU) dan kabelnya",
-        "content": "Tujuan belajar: mengenali konektor PSU dan fungsi tiap warna kabel.\n\n## Ringkas\n\nPSU mengubah listrik AC menjadi beberapa tegangan DC. Tiap konektor punya tujuan sendiri dan tidak bisa dipasang terbalik.\n\n## Konektor\n\n- 24-pin ATX: daya utama motherboard.\n- 4+4 pin (EPS12V): daya khusus CPU.\n- PCIe 6-pin (maks 75 W) dan 8-pin (maks 150 W): daya kartu grafis.\n- SATA power (15 pin): SSD dan HDD SATA.\n- Molex 4-pin: perangkat lama.\n\n## Warna kabel\n\n- Kuning: +12 V.\n- Merah: +5 V.\n- Oranye: +3,3 V.\n- Hitam: ground.\n- Hijau: PS_ON, sinyal untuk menyalakan PSU.\n- Ungu: +5VSB, daya standby.\n\n## Efisiensi 80 Plus\n\n- Bronze minimal 82%, Gold 87%, Platinum 90%, Titanium 94% (pada beban 50%).\n- Efisiensi paling baik di beban sekitar 50 sampai 75%.",
-        "scene": "psu",
+        "id": "kk-hdd",
+        "title": "Hard disk dari dalam",
+        "content": "Tujuan belajar: menyebut bagian dalam HDD dan cara data dibaca dari piringan.\n\n## Ringkas\n\nHDD menyimpan data secara magnetik di piringan berputar. Head melayang sangat tipis di atas piringan dan digerakkan oleh aktuator. Papan controller mengatur semuanya.\n\n## Bagian mekanik\n\n- Piringan (platter): aluminium, kaca, atau keramik berlapis film magnetik sangat tipis.\n- Spindle motor memutar piringan, umumnya 5.400 atau 7.200 RPM.\n- Head: satu per sisi piringan, melayang di atas lapisan udara tipis. Head menyentuh piringan (head crash) bisa merusak data.\n- Aktuator voice coil dengan magnet kuat menggerakkan lengan head dengan cepat.\n\n## Cara data tersusun\n\n- Track: cincin konsentris di piringan.\n- Sektor: potongan track. Ukuran klasik 512 byte, format modern 4096 byte.\n- Track luar lebih panjang sehingga memuat lebih banyak data.\n\n## Papan controller\n\n- Prosesor sinyal membaca data dan memperbaiki kesalahan (ECC).\n- Cache DRAM menampung data sementara.\n- Driver motor mengatur putaran spindle dan aktuator.\n- Mengganti sektor rusak (bad sector) dan melaporkan status lewat S.M.A.R.T.\n\n## Konektor SATA\n\n- Satu kabel data (7 pin) dan satu kabel daya (15 pin).\n\n## Perhatian\n\n- Jangan membuka HDD di ruang biasa: debu merusak head.\n- HDD sensitif benturan, terutama saat berputar.",
+        "scene": "hdd",
         "sources": [
           {
-            "title": "Power supply unit, konektor ATX dan EPS12V (Wikipedia)",
-            "url": "https://en.wikipedia.org/wiki/EPS12V"
+            "title": "Hard disk drive (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Hard_disk_drive"
           },
           {
-            "title": "How To Assemble A Desktop PC: Assembly (Wikibooks)",
-            "url": "https://en.wikibooks.org/wiki/How_To_Assemble_A_Desktop_PC/Assembly"
+            "title": "Hard disk (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Hard_disk"
+          }
+        ]
+      },
+      {
+        "id": "kk-ssd",
+        "title": "SSD dari dalam",
+        "content": "Tujuan belajar: menjelaskan isi SSD dan fungsi controller serta cache.\n\n## Ringkas\n\nSSD menyimpan data di chip NAND flash yang tetap menyimpan data tanpa listrik. Controller mengatur chip, jadi tidak ada bagian bergerak.\n\n## Chip NAND\n\n- Jumlah bit per cell: SLC 1, MLC 2, TLC 3, QLC 4.\n- Makin banyak bit per cell: lebih murah per GB, tetapi lebih lambat dan kurang awet.\n- 3D NAND menumpuk lapisan cell ke atas untuk menambah kapasitas.\n\n## Controller\n\n- Memperbaiki kesalahan data (ECC) dan menandai blok rusak (bad block).\n- Wear leveling: penulisan disebar supaya semua cell aus merata.\n- Garbage collection merapikan blok. Perintah TRIM memberi tahu SSD data mana yang sudah tidak dipakai.\n- Pada sebagian SSD juga mengurus enkripsi dan suhu.\n\n## Cache DRAM\n\n- Menyimpan tabel pemetaan alamat logis ke lokasi fisik di NAND.\n- Sebagian SSD tanpa DRAM (DRAM-less) dan memakai cara lain, misalnya memori sistem.\n\n## Umur SSD\n\n- Cell NAND punya batas siklus tulis-hapus.\n- Spesifikasinya ditulis sebagai TBW (total data yang boleh ditulis) atau DWPD.\n\n## Antarmuka\n\n- SATA sekitar 600 MB/s. NVMe lewat PCIe jauh lebih cepat.",
+        "scene": "ssd",
+        "sources": [
+          {
+            "title": "Solid-state drive (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Solid-state_drive"
+          },
+          {
+            "title": "Types of SSDs Explained (SanDisk)",
+            "url": "https://www.sandisk.com/en-ap/topics/ssd/types-of-ssds"
+          }
+        ]
+      },
+      {
+        "id": "kk-gpu",
+        "title": "Kartu grafis (GPU)",
+        "content": "Tujuan belajar: menyebut bagian kartu grafis dan sumber dayanya.\n\n## Ringkas\n\nKartu grafis adalah papan sendiri berisi chip GPU, memori video (VRAM), pendingin, dan regulator daya. Kartu ini dipasang di slot PCIe motherboard.\n\n## Bagian utama\n\n- GPU: chip pemroses grafis di tengah papan.\n- VRAM: chip memori khusus (jenis GDDR) di sekeliling GPU, umumnya 2 sampai 24 GB.\n- Pendingin: heatsink, kipas, dan heat pipe tembaga.\n- VRM: regulator tegangan untuk GPU dan memori.\n- Video BIOS: firmware kartu.\n\n## Daya\n\n- Slot PCIe memberi hingga 75 W.\n- Konektor 6-pin memberi 75 W, 8-pin memberi 150 W.\n- Kartu yang rakus daya memakai satu atau lebih konektor tambahan dari PSU.\n\n## Keluaran gambar\n\n- Port HDMI, DisplayPort, DVI, dan USB-C pada braket di belakang casing.\n\n## Grafis terintegrasi atau dedicated\n\n- Terintegrasi: grafis ada di dalam CPU dan memakai RAM sistem.\n- Dedicated: kartu terpisah dengan VRAM, pendingin, dan regulator sendiri.",
+        "scene": "gpu",
+        "sources": [
+          {
+            "title": "Graphics card (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Graphics_card"
+          },
+          {
+            "title": "PCI Express (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/PCI_Express"
           }
         ]
       },
@@ -122,6 +154,38 @@
         ]
       },
       {
+        "id": "kk-psu",
+        "title": "Power supply (PSU) dan kabelnya",
+        "content": "Tujuan belajar: mengenali konektor PSU dan fungsi tiap warna kabel.\n\n## Ringkas\n\nPSU mengubah listrik AC menjadi beberapa tegangan DC. Tiap konektor punya tujuan sendiri dan tidak bisa dipasang terbalik.\n\n## Konektor\n\n- 24-pin ATX: daya utama motherboard.\n- 4+4 pin (EPS12V): daya khusus CPU.\n- PCIe 6-pin (maks 75 W) dan 8-pin (maks 150 W): daya kartu grafis.\n- SATA power (15 pin): SSD dan HDD SATA.\n- Molex 4-pin: perangkat lama.\n\n## Warna kabel\n\n- Kuning: +12 V.\n- Merah: +5 V.\n- Oranye: +3,3 V.\n- Hitam: ground.\n- Hijau: PS_ON, sinyal untuk menyalakan PSU.\n- Ungu: +5VSB, daya standby.\n\n## Efisiensi 80 Plus\n\n- Bronze minimal 82%, Gold 87%, Platinum 90%, Titanium 94% (pada beban 50%).\n- Efisiensi paling baik di beban sekitar 50 sampai 75%.",
+        "scene": "psu",
+        "sources": [
+          {
+            "title": "Power supply unit, konektor ATX dan EPS12V (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/EPS12V"
+          },
+          {
+            "title": "How To Assemble A Desktop PC: Assembly (Wikibooks)",
+            "url": "https://en.wikibooks.org/wiki/How_To_Assemble_A_Desktop_PC/Assembly"
+          }
+        ]
+      },
+      {
+        "id": "kk-pendingin",
+        "title": "Pendinginan dan aliran udara",
+        "content": "Tujuan belajar: menjelaskan cara panas dibuang dari CPU dan akibat jika pendinginan buruk.\n\n## Ringkas\n\nPanas CPU dipindahkan ke heatsink lalu dibawa pergi oleh udara atau cairan. Jika terlalu panas, CPU menurunkan kecepatannya.\n\n## Jalur panas pendingin udara\n\n- Pasta termal mengisi celah udara mikro antara CPU dan dasar heatsink. Cukup selapis tipis.\n- Dasar tembaga menyerap panas.\n- Heat pipe: cairan di dalam pipa tertutup menguap di sisi panas, mengembun di sisi dingin, lalu kembali.\n- Sirip menambah luas permukaan. Kipas meniupkan udara melewatinya.\n\n## Aliran udara casing\n\n- Kipas depan atau bawah memasukkan udara dingin (intake).\n- Kipas belakang atau atas membuang udara panas (exhaust).\n\n## Pendingin cair (AIO)\n\n- Blok air di atas CPU, pompa, selang, dan radiator berkipas.\n- Cairan membawa panas ke radiator, lalu kipas membuangnya.\n\n## Thermal throttling\n\n- CPU atau GPU menurunkan clock dan tegangan saat terlalu panas agar tidak rusak. Kinerja turun.\n- Penyebab umum: debu, aliran udara buruk, pasta termal lama, pendingin kurang kuat.\n- Pencegahan: bersihkan debu, atur kabel, pantau suhu.",
+        "scene": "cooling",
+        "sources": [
+          {
+            "title": "CPU cooler (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/CPU_cooler"
+          },
+          {
+            "title": "What is thermal throttling (Corsair)",
+            "url": "https://www.corsair.com/es/en/explorer/diy-builder/blogs/what-is-thermal-throttling/"
+          }
+        ]
+      },
+      {
         "id": "kk-perakitan",
         "title": "Merakit PC langkah demi langkah",
         "content": "Tujuan belajar: merakit PC dengan urutan yang benar dan aman dari listrik statis.\n\n## Ringkas\n\nRakit di tempat kering, pegang komponen di bagian tepinya, dan jangan memaksa komponen masuk.\n\n## Keselamatan\n\n- Pakai gelang anti-statis, jepitkan pada logam tak bercat. Tanpa gelang, sentuh logam ber-ground secara rutin.\n- Jangan colokkan kabel listrik saat memakai gelang.\n\n## Urutan perakitan\n\n1. Pasang standoff dan I/O shield, lalu motherboard.\n2. Pasang CPU sesuai tanda orientasi, jangan dipaksa.\n3. Teteskan pasta termal sebesar biji kacang polong di CPU, lalu pasang pendingin.\n4. Pasang RAM sampai pengunci menutup.\n5. Pasang PSU, lalu kabel 24-pin dan CPU 4/8-pin.\n6. Pasang kartu grafis dan penyimpanan, sambungkan kabel dayanya.\n7. Sambungkan kabel panel depan sesuai buku motherboard.\n8. Nyalakan dengan konfigurasi minimal. Matikan segera jika ada bau atau asap.",
@@ -138,22 +202,6 @@
         ]
       },
       {
-        "id": "kk-laptop",
-        "title": "Isi dalam laptop",
-        "content": "Tujuan belajar: mengenali komponen laptop dan perbedaannya dengan PC desktop.\n\n## Ringkas\n\nLaptop memuat semua komponen dalam bodi tipis. Banyak bagiannya lebih kecil, disolder, atau tidak bisa di-upgrade.\n\n## Komponen\n\n- Baterai lithium-ion atau lithium-polymer.\n- Layar, umumnya LCD atau OLED, 11 sampai 17 inci.\n- Keyboard dan touchpad.\n- Pendingin: kipas dan heat pipe.\n- SSD biasanya M.2 NVMe.\n- RAM: SO-DIMM yang bisa dilepas, atau disolder dan tidak bisa di-upgrade.\n- Kartu Wi-Fi M.2 (kunci A atau E).\n- Adaptor daya 45 sampai 140 W (umumnya).\n\n## Beda dengan desktop\n\n- CPU umumnya disolder, bukan memakai soket.\n- Komponen lebih sulit diganti, cek dulu apakah RAM dan SSD bisa dilepas.\n- Bersihkan debu pendingin secara berkala.",
-        "scene": "laptop",
-        "sources": [
-          {
-            "title": "Laptop (Wikipedia)",
-            "url": "https://en.wikipedia.org/wiki/Laptop"
-          },
-          {
-            "title": "Differences Between M.2 Cards, Slots, Keys, Sizes and Types (Dell)",
-            "url": "https://www.dell.com/support/kbdoc/en-us/000144170"
-          }
-        ]
-      },
-      {
         "id": "kk-post",
         "title": "BIOS/UEFI dan POST",
         "content": "Tujuan belajar: menjelaskan apa yang terjadi saat komputer dinyalakan.\n\n## Ringkas\n\nBegitu dinyalakan, firmware (BIOS atau UEFI) menjalankan POST untuk memeriksa perangkat keras, lalu memuat sistem operasi.\n\n## Urutan menyalakan\n\n1. Tombol power ditekan, PSU memberi daya.\n2. Firmware menjalankan POST: cek CPU, isi BIOS, dan memori.\n3. Jika POST berhasil, bootloader memuat sistem operasi dari penyimpanan.\n\n## Tanda kesalahan\n\n- Satu bip pendek umumnya berarti normal.\n- Bip berulang atau tidak ada bip bisa menunjuk ke RAM, PSU, atau papan. Arti kode berbeda tiap vendor.\n\n## Saat pertama menyala\n\n- Pastikan kipas CPU langsung berputar.\n- Jika tidak menampilkan apa pun, periksa ulang RAM, kabel daya CPU, dan kartu grafis.",
@@ -166,6 +214,22 @@
           {
             "title": "How To Assemble A Desktop PC: Assembly (Wikibooks)",
             "url": "https://en.wikibooks.org/wiki/How_To_Assemble_A_Desktop_PC/Assembly"
+          }
+        ]
+      },
+      {
+        "id": "kk-laptop",
+        "title": "Isi dalam laptop",
+        "content": "Tujuan belajar: mengenali komponen laptop dan perbedaannya dengan PC desktop.\n\n## Ringkas\n\nLaptop memuat semua komponen dalam bodi tipis. Banyak bagiannya lebih kecil, disolder, atau tidak bisa di-upgrade.\n\n## Komponen\n\n- Baterai lithium-ion atau lithium-polymer.\n- Layar, umumnya LCD atau OLED, 11 sampai 17 inci.\n- Keyboard dan touchpad.\n- Pendingin: kipas dan heat pipe.\n- SSD biasanya M.2 NVMe.\n- RAM: SO-DIMM yang bisa dilepas, atau disolder dan tidak bisa di-upgrade.\n- Kartu Wi-Fi M.2 (kunci A atau E).\n- Adaptor daya 45 sampai 140 W (umumnya).\n\n## Beda dengan desktop\n\n- CPU umumnya disolder, bukan memakai soket.\n- Komponen lebih sulit diganti, cek dulu apakah RAM dan SSD bisa dilepas.\n- Bersihkan debu pendingin secara berkala.",
+        "scene": "laptop",
+        "sources": [
+          {
+            "title": "Laptop (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Laptop"
+          },
+          {
+            "title": "Differences Between M.2 Cards, Slots, Keys, Sizes and Types (Dell)",
+            "url": "https://www.dell.com/support/kbdoc/en-us/000144170"
           }
         ]
       }

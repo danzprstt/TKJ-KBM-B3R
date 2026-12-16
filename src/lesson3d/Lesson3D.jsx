@@ -28,6 +28,10 @@ const LOADERS = {
   psu: () => import("./scenes/psu.js"),
   laptop: () => import("./scenes/laptop.js"),
   pcie: () => import("./scenes/pcie.js"),
+  hdd: () => import("./scenes/hdd.js"),
+  ssd: () => import("./scenes/ssd.js"),
+  gpu: () => import("./scenes/gpu.js"),
+  cooling: () => import("./scenes/cooling.js"),
   alur: () => import("./scenes/alur.js"),
   post: () => import("./scenes/post.js"),
   tcpip: () => import("./scenes/tcpip.js"),
@@ -56,7 +60,62 @@ export default function Lesson3D({ sceneKey }) {
   const stepRef = useRef(0);
   const [step, setStep] = useState(0);
   const [status, setStatus] = useState("loading"); // loading | ready | fallback
+  const [expanded, setExpanded] = useState(false);
+  const [zoom, setZoom] = useState(1);
+  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const [folded, setFolded] = useState(false);
+  const dragRef = useRef(null);
+  const viewRef = useRef(null);
+  const rootRef = useRef(null);
+  const expandBtnRef = useRef(null);
+  const zoomRef = useRef(1);
+  const expandedRef = useRef(false);
   stepRef.current = step;
+  zoomRef.current = zoom;
+  expandedRef.current = expanded;
+
+  useEffect(() => {
+    viewRef.current?.setZoom(zoom);
+  }, [zoom]);
+
+  // Mode layar penuh: kunci scroll halaman, Esc menutup, fokus dikembalikan.
+  useEffect(() => {
+    viewRef.current?.setPan(expanded);
+    if (!expanded) return undefined;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e) => {
+      if (e.key === "Escape") setExpanded(false);
+    };
+    window.addEventListener("keydown", onKey);
+    // Layar penuh sungguhan (menyembunyikan bar browser). Jika ditolak, tetap memakai overlay.
+    const el = rootRef.current;
+    try {
+      const req = el?.requestFullscreen?.();
+      if (req && req.catch) req.catch(() => {});
+    } catch {
+      /* abaikan */
+    }
+    const onFs = () => {
+      if (!document.fullscreenElement) setExpanded(false);
+    };
+    document.addEventListener("fullscreenchange", onFs);
+    const btn = expandBtnRef.current;
+    btn?.focus();
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("fullscreenchange", onFs);
+      try {
+        if (document.fullscreenElement) document.exitFullscreen();
+      } catch {
+        /* abaikan */
+      }
+      setPos({ x: 0, y: 0 });
+      setFolded(false);
+      btn?.focus();
+    };
+  }, [expanded]);
 
   useEffect(() => {
     apiRef.current?.setStep(step);
@@ -107,6 +166,7 @@ export default function Lesson3D({ sceneKey }) {
     const clock = new THREE.Clock();
 
     const render = () => renderer.render(scene, camera);
+    let home = null;
 
     const resize = () => {
       const w = mount.clientWidth || 1;
@@ -163,6 +223,27 @@ export default function Lesson3D({ sceneKey }) {
         camera.position.set(...mod.view.pos);
         controls.target.set(...mod.view.target);
         controls.update();
+        home = { pos: camera.position.clone(), target: controls.target.clone() };
+        viewRef.current = {
+          setZoom(z) {
+            camera.zoom = z;
+            camera.updateProjectionMatrix();
+            render();
+          },
+          setPan(on) {
+            controls.enablePan = on;
+            dom.style.touchAction = on ? "none" : "pan-y";
+          },
+          resetView() {
+            camera.position.copy(home.pos);
+            controls.target.copy(home.target);
+            controls.update();
+            render();
+          },
+        };
+        viewRef.current.setPan(expandedRef.current);
+        camera.zoom = zoomRef.current;
+        camera.updateProjectionMatrix();
         sceneApi = mod.create({ kit, scene, reduceMotion: reduce });
         apiRef.current = {
           setStep(i) {
@@ -186,6 +267,7 @@ export default function Lesson3D({ sceneKey }) {
       disposed = true;
       stop();
       apiRef.current = null;
+      viewRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();
       controls.dispose();
@@ -200,15 +282,28 @@ export default function Lesson3D({ sceneKey }) {
   const total = meta.steps.length;
   const current = meta.steps[step] ?? meta.steps[0];
 
-  return (
-    <figure className="lesson3d">
-      <div className="lesson3d-head">
-        <h3>{meta.title}</h3>
-        <p className="meta">
-          Langkah {step + 1} dari {total}
-        </p>
-      </div>
+  const onDragStart = (e) => {
+    if (!expanded || e.target.closest("button")) return;
+    dragRef.current = { sx: e.clientX, sy: e.clientY, ox: pos.x, oy: pos.y };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const onDragMove = (e) => {
+    const d = dragRef.current;
+    if (!d) return;
+    setPos({ x: d.ox + e.clientX - d.sx, y: d.oy + e.clientY - d.sy });
+  };
+  const onDragEnd = () => {
+    dragRef.current = null;
+  };
 
+  return (
+    <figure
+      ref={rootRef}
+      className={"lesson3d" + (expanded ? " expanded" : "")}
+      role={expanded ? "dialog" : undefined}
+      aria-modal={expanded ? "true" : undefined}
+      aria-label={expanded ? meta.title : undefined}
+    >
       <div className="lesson3d-stage" role="img" aria-label={meta.alt}>
         <div ref={mountRef} className="lesson3d-canvas" />
         {status === "loading" && <p className="lesson3d-note">Memuat ilustrasi 3D</p>}
@@ -218,45 +313,143 @@ export default function Lesson3D({ sceneKey }) {
           </p>
         )}
       </div>
-      {status === "ready" && <p className="scene-note">Seret untuk memutar sudut pandang.</p>}
 
-      <div className="lesson3d-caption" aria-live="polite">
-        <h4>{current.title}</h4>
-        <p>{current.text}</p>
-      </div>
+      <div
+        className={"lesson3d-panel" + (folded ? " folded" : "")}
+        style={expanded ? { transform: `translate(${pos.x}px, ${pos.y}px)` } : undefined}
+      >
+        <div
+          className="lesson3d-head"
+          onPointerDown={onDragStart}
+          onPointerMove={onDragMove}
+          onPointerUp={onDragEnd}
+          onPointerCancel={onDragEnd}
+        >
+          {expanded && <span className="grip" aria-hidden="true">⋮⋮</span>}
+          <h3>{meta.title}</h3>
+          <p className="meta">
+            Langkah {step + 1} dari {total}
+          </p>
+          {expanded && (
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              aria-expanded={!folded}
+              onClick={() => setFolded((v) => !v)}
+            >
+              {folded ? "Buka" : "Ciutkan"}
+            </button>
+          )}
+          {status === "ready" && (
+            <button
+              type="button"
+              ref={expandBtnRef}
+              className="btn btn-secondary btn-sm lesson3d-expand"
+              aria-pressed={expanded}
+              onClick={() => setExpanded((v) => !v)}
+            >
+              {expanded ? "Tutup (Esc)" : "Perbesar"}
+            </button>
+          )}
+        </div>
 
-      <div className="lesson3d-controls">
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          disabled={step === 0}
-          onClick={() => setStep((s) => Math.max(0, s - 1))}
-        >
-          Sebelumnya
-        </button>
-        <ol className="steps" aria-label="Pilih langkah">
-          {meta.steps.map((s, i) => (
-            <li key={s.title}>
-              <button
-                type="button"
-                className={"step-dot" + (i === step ? " active" : "")}
-                aria-current={i === step ? "step" : undefined}
-                aria-label={`Langkah ${i + 1}: ${s.title}`}
-                onClick={() => setStep(i)}
-              >
-                {i + 1}
-              </button>
-            </li>
-          ))}
-        </ol>
-        <button
-          type="button"
-          className="btn btn-secondary btn-sm"
-          disabled={step === total - 1}
-          onClick={() => setStep((s) => Math.min(total - 1, s + 1))}
-        >
-          Berikutnya
-        </button>
+        {status === "ready" && (
+          <div className="lesson3d-tools">
+            <label className="slider">
+              <span>Zoom {Math.round(zoom * 100)}%</span>
+              <input
+                type="range"
+                min="0.5"
+                max="3"
+                step="0.05"
+                value={zoom}
+                aria-label="Zoom ilustrasi"
+                onChange={(e) => setZoom(Number(e.target.value))}
+              />
+            </label>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              aria-label="Perkecil"
+              onClick={() => setZoom((z) => Math.max(0.5, Math.round((z - 0.25) * 100) / 100))}
+            >
+              −
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              aria-label="Perbesar zoom"
+              onClick={() => setZoom((z) => Math.min(3, Math.round((z + 0.25) * 100) / 100))}
+            >
+              +
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                setZoom(1);
+                viewRef.current?.resetView();
+              }}
+            >
+              Atur ulang
+            </button>
+            <p className="scene-note">
+              {expanded ? "Seret untuk memutar, klik kanan untuk menggeser." : "Seret untuk memutar sudut pandang."}
+            </p>
+          </div>
+        )}
+
+        <div className="lesson3d-caption" aria-live="polite">
+          <h4>{current.title}</h4>
+          <p>{current.text}</p>
+        </div>
+
+        <div className="lesson3d-controls">
+          <label className="slider slider-step">
+            <span>Langkah</span>
+            <input
+              type="range"
+              min="0"
+              max={total - 1}
+              step="1"
+              value={step}
+              aria-label="Geser untuk memilih langkah"
+              aria-valuetext={`Langkah ${step + 1}: ${current.title}`}
+              onChange={(e) => setStep(Number(e.target.value))}
+            />
+          </label>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            disabled={step === 0}
+            onClick={() => setStep((n) => Math.max(0, n - 1))}
+          >
+            Sebelumnya
+          </button>
+          <ol className="steps" aria-label="Pilih langkah">
+            {meta.steps.map((st, i) => (
+              <li key={st.title}>
+                <button
+                  type="button"
+                  className={"step-dot" + (i === step ? " active" : "")}
+                  aria-current={i === step ? "step" : undefined}
+                  aria-label={`Langkah ${i + 1}: ${st.title}`}
+                  onClick={() => setStep(i)}
+                >
+                  {i + 1}
+                </button>
+              </li>
+            ))}
+          </ol>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            disabled={step === total - 1}
+            onClick={() => setStep((n) => Math.min(total - 1, n + 1))}
+          >
+            Berikutnya
+          </button>
+        </div>
       </div>
     </figure>
   );
