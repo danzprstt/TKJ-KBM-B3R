@@ -46,14 +46,37 @@ export function buildBoard(kit, parent) {
     cy(kit, root, 0.12, 0.03, P.silver, [x, Y + 0.015, z], 12);
   });
 
-  // Panel I/O belakang
+  // Panel I/O belakang: wajah panel di x = -3.85, konektor menonjol ke -x
   const io = part("io");
   bx(kit, io, [0.9, 0.9, 3.4], P.steel, [-3.4, 0.55, -1.3]);
-  [-2.7, -2.2].forEach((z) => bx(kit, io, [0.5, 0.3, 0.4], C.blue, [-3.45, 0.95, z]));
-  [-1.7, -1.3].forEach((z) => bx(kit, io, [0.5, 0.3, 0.4], P.black, [-3.45, 0.95, z]));
-  bx(kit, io, [0.6, 0.5, 0.55], P.silver, [-3.5, 0.5, -2.2]);
-  bx(kit, io, [0.5, 0.25, 0.5], P.black, [-3.45, 0.45, -1.4]);
-  [C.green, C.blue, C.orange, C.red].forEach((c, i) => cy(kit, io, 0.09, 0.2, c, [-3.5, 0.2, -0.3 - i * 0.22], 10).rotation.z = Math.PI / 2);
+  const FX = -3.95;
+  const hole = (w, h, x, y, z) => bx(kit, io, [0.03, h, w], P.black, [x, y, z], false);
+  const stack = (z, col) => {
+    bx(kit, io, [0.22, 0.52, 0.45], P.silver, [FX, 0.38, z]);
+    [0.11, -0.11].forEach((dy) => {
+      hole(0.36, 0.14, FX - 0.115, 0.38 + dy, z);
+      bx(kit, io, [0.02, 0.04, 0.3], col, [FX - 0.125, 0.38 + dy - 0.02, z], false);
+    });
+  };
+  stack(-2.55, P.black);
+  stack(-1.95, C.blue);
+  // RJ45 (LAN) dengan dua LED
+  bx(kit, io, [0.3, 0.5, 0.6], P.silver, [FX, 0.37, -1.15]);
+  hole(0.5, 0.36, FX - 0.155, 0.35, -1.15);
+  bx(kit, io, [0.02, 0.04, 0.3], P.gold, [FX - 0.17, 0.27, -1.15], false);
+  bx(kit, io, [0.03, 0.04, 0.06], C.green, [FX - 0.155, 0.58, -1.35], false);
+  bx(kit, io, [0.03, 0.04, 0.06], C.orange, [FX - 0.155, 0.58, -0.95], false);
+  // Baris atas: HDMI, DisplayPort, USB-C, tiga jack audio
+  bx(kit, io, [0.2, 0.16, 0.5], P.silver, [FX, 0.82, -2.6]);
+  hole(0.42, 0.09, FX - 0.105, 0.82, -2.6);
+  bx(kit, io, [0.2, 0.16, 0.5], P.silver, [FX, 0.82, -2.0]);
+  hole(0.42, 0.09, FX - 0.105, 0.82, -2.0);
+  bx(kit, io, [0.2, 0.14, 0.34], P.silver, [FX, 0.82, -1.4]);
+  hole(0.26, 0.07, FX - 0.105, 0.82, -1.4);
+  [[0x4aa8ff, -0.75], [0x8ee05a, -0.4], [0xff6fb0, -0.05]].forEach(([col, z]) => {
+    cy(kit, io, 0.13, 0.22, col, [FX, 0.82, z], 14).rotation.z = Math.PI / 2;
+    cy(kit, io, 0.06, 0.24, P.black, [FX, 0.82, z], 10).rotation.z = Math.PI / 2;
+  });
 
   // Soket CPU
   const cpu = part("cpu");

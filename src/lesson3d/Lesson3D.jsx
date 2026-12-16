@@ -29,6 +29,7 @@ const LOADERS = {
   laptop: () => import("./scenes/laptop.js"),
   pcie: () => import("./scenes/pcie.js"),
   kerja: () => import("./scenes/kerja.js"),
+  ioports: () => import("./scenes/ioports.js"),
   hdd: () => import("./scenes/hdd.js"),
   ssd: () => import("./scenes/ssd.js"),
   gpu: () => import("./scenes/gpu.js"),
@@ -152,10 +153,10 @@ export default function Lesson3D({ sceneKey }) {
     controls.enableZoom = false;
     controls.enablePan = false;
     controls.enableDamping = !reduce;
-    controls.minAzimuthAngle = -1.1;
-    controls.maxAzimuthAngle = 1.1;
-    controls.minPolarAngle = 0.15;
-    controls.maxPolarAngle = Math.PI * 0.55;
+    controls.minAzimuthAngle = -Infinity;
+    controls.maxAzimuthAngle = Infinity;
+    controls.minPolarAngle = 0.05;
+    controls.maxPolarAngle = Math.PI - 0.05;
     dom.style.touchAction = "pan-y";
     dom.style.cursor = "grab";
 

@@ -431,6 +431,22 @@ export const SCENES = {
     ],
   },
 
+  ioports: {
+    title: "Port I/O di motherboard",
+    alt: "Ilustrasi 3D panel belakang motherboard dengan port USB-A, USB-C, HDMI, DisplayPort, LAN RJ45, jack audio, antena Wi-Fi, PS/2, dan tombol BIOS flash, lengkap dengan colokan kabel yang bergerak masuk",
+    steps: [
+      { title: "Panel I/O belakang", text: "Semua port tersusun di panel belakang motherboard: USB, video, LAN, audio, dan antena. Putar ilustrasi untuk melihat dari segala sisi." },
+      { title: "USB-A", text: "Hitam umumnya USB 2.0 (hingga 480 Mbit/s). Biru menandai USB 3.x (5 Gbit/s ke atas). Colokan USB-A hanya masuk dari satu arah." },
+      { title: "USB-C", text: "Colokannya bisa dimasukkan dari sisi mana pun. USB-C dipakai untuk data, daya, dan bisa juga membawa video." },
+      { title: "HDMI", text: "Satu kabel membawa video dan audio digital. Colokan standar (Type A) punya 19 pin." },
+      { title: "DisplayPort", text: "20 pin dengan satu sudut terpotong sehingga hanya bisa masuk satu arah. Membawa video dan audio." },
+      { title: "LAN (RJ45)", text: "Colokan 8 kontak untuk kabel UTP. Tab plastik mengunci di port. LED menunjukkan koneksi dan aktivitas jaringan." },
+      { title: "Jack audio 3,5 mm", text: "Warna umum: biru muda line in, hijau muda line out (speaker atau headphone), pink mikrofon." },
+      { title: "Port lain", text: "Konektor antena Wi-Fi (SMA), PS/2 untuk keyboard atau mouse lama, dan tombol BIOS flash pada sebagian motherboard." },
+      { title: "Colok monitor ke mana?", text: "Jika kartu grafis terpasang, colok monitor ke port kartu grafis. Port video motherboard memakai grafis bawaan CPU." },
+    ],
+  },
+
   storage: {
     title: "HDD, SSD SATA, dan SSD M.2",
     alt: "Ilustrasi 3D HDD terbuka dengan piringan dan head, SSD SATA dengan chip NAND, dan SSD M.2 NVMe",

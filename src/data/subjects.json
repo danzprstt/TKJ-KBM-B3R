@@ -38,6 +38,34 @@
         ]
       },
       {
+        "id": "kk-port",
+        "title": "Port I/O di motherboard",
+        "content": "Tujuan belajar: mengenali port di panel belakang motherboard dan fungsinya.\n\n## Ringkas\n\nPanel I/O di belakang motherboard berisi port untuk layar, jaringan, suara, dan perangkat USB. Mengenali bentuk dan warnanya membantu memilih kabel yang tepat.\n\n## USB\n\n- USB-A: hanya bisa masuk satu arah. Port biru menandai USB 3.x (SuperSpeed).\n- Kecepatan: USB 2.0 480 Mbit/s, USB 3.0 5 Gbit/s, USB 3.1 10 Gbit/s, USB 3.2 hingga 20 Gbit/s.\n- USB-C: colokan reversible (bisa dari dua sisi). Wajib untuk USB4.\n\n## Port video\n\n- HDMI: video dan audio digital dalam satu kabel. Type A berukuran 13,9 x 4,45 mm dengan 19 pin.\n- DisplayPort: 20 pin, hanya satu orientasi, kunci friksi. Mendukung banyak monitor (MST).\n- Port DisplayPort bisa menjadi HDMI lewat adaptor pasif, tidak sebaliknya.\n\n## LAN dan audio\n\n- LAN memakai konektor 8P8C yang lazim disebut RJ45: 8 kontak, tab plastik mengunci kabel.\n- Audio memakai jack 3,5 mm. Warna umum: merah muda mikrofon, biru muda line in, hijau muda line out.\n\n## Praktik\n\n- Jika ada kartu grafis terpasang, colok monitor ke port kartu grafis.\n- Cabut kabel dengan menarik colokannya, bukan kabelnya.",
+        "scene": "ioports",
+        "sources": [
+          {
+            "title": "HDMI (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/HDMI"
+          },
+          {
+            "title": "DisplayPort (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/DisplayPort"
+          },
+          {
+            "title": "USB (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/USB"
+          },
+          {
+            "title": "Modular connector, 8P8C (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/6P2C"
+          },
+          {
+            "title": "Phone connector, audio (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/TRRS"
+          }
+        ]
+      },
+      {
         "id": "kk-cpu",
         "title": "CPU: otak komputer",
         "content": "Tujuan belajar: menjelaskan bagian CPU, siklus instruksi, dan jenis soket.\n\n## Ringkas\n\nCPU mengambil, mendekode, dan menjalankan instruksi satu per satu dengan sangat cepat, dibantu cache yang berukuran kecil tetapi cepat.\n\n## Bagian CPU\n\n- Control unit: mengatur pengambilan, pendekodean, dan eksekusi instruksi.\n- ALU: melakukan operasi hitung dan logika.\n- Register: penyimpanan sangat kecil dan sangat cepat di dalam CPU.\n- Cache L1, L2, L3: makin tinggi levelnya makin besar dan makin lambat.\n\n## Siklus instruksi\n\n1. Fetch: ambil instruksi dari memori.\n2. Decode: ubah menjadi sinyal kontrol.\n3. Execute: jalankan, simpan hasil ke register atau memori.\n\n## Istilah penting\n\n- Clock: seberapa cepat CPU berdetak. Makin tinggi, makin panas.\n- Core: inti pemroses. CPU multi-core mengerjakan beberapa tugas sekaligus.\n- Soket LGA: pin ada di soket (contoh Intel LGA 1700, AMD AM5 LGA 1718).\n- Soket PGA: pin ada di CPU (contoh AMD AM4, 1331 pin).\n- Laptop umumnya memakai CPU yang disolder ke papan, bukan soket.",

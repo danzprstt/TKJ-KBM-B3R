@@ -34,6 +34,34 @@
       "content": "Tujuan belajar: mengenali bagian motherboard dan memilih ukuran (form factor) yang tepat.\n\n## Ringkas\n\nMotherboard adalah papan sirkuit utama. CPU, RAM, kartu ekspansi, dan penyimpanan semuanya terhubung lewat papan ini.\n\n## Bagian penting\n\n- Soket CPU: tempat prosesor dipasang.\n- Slot RAM (DIMM): ATX dan microATX umumnya punya 4 slot.\n- Slot PCIe: untuk kartu grafis dan kartu ekspansi lain.\n- Slot M.2 dan port SATA: untuk SSD dan HDD.\n- Chipset: mengatur komunikasi antara CPU dan komponen lain.\n- Konektor daya: 24-pin ATX dan 4/8-pin untuk CPU.\n- VRM: mengubah tegangan 12 V menjadi tegangan yang dibutuhkan CPU.\n- Panel I/O belakang: USB, LAN, audio, dan keluaran layar.\n\n## Ukuran form factor\n\n- ATX: 305 x 244 mm, sampai 7 slot ekspansi.\n- microATX: 244 x 244 mm, sampai 4 slot ekspansi.\n- Mini-ITX: 170 x 170 mm, 1 slot ekspansi.\n\nMotherboard harus muat di casing dan cocok dengan soket CPU serta jenis RAM."
     },
     {
+      "id": "kk-port",
+      "title": "Port I/O di motherboard",
+      "scene": "ioports",
+      "sources": [
+        {
+          "title": "HDMI (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/HDMI"
+        },
+        {
+          "title": "DisplayPort (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/DisplayPort"
+        },
+        {
+          "title": "USB (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/USB"
+        },
+        {
+          "title": "Modular connector, 8P8C (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/6P2C"
+        },
+        {
+          "title": "Phone connector, audio (Wikipedia)",
+          "url": "https://en.wikipedia.org/wiki/TRRS"
+        }
+      ],
+      "content": "Tujuan belajar: mengenali port di panel belakang motherboard dan fungsinya.\n\n## Ringkas\n\nPanel I/O di belakang motherboard berisi port untuk layar, jaringan, suara, dan perangkat USB. Mengenali bentuk dan warnanya membantu memilih kabel yang tepat.\n\n## USB\n\n- USB-A: hanya bisa masuk satu arah. Port biru menandai USB 3.x (SuperSpeed).\n- Kecepatan: USB 2.0 480 Mbit/s, USB 3.0 5 Gbit/s, USB 3.1 10 Gbit/s, USB 3.2 hingga 20 Gbit/s.\n- USB-C: colokan reversible (bisa dari dua sisi). Wajib untuk USB4.\n\n## Port video\n\n- HDMI: video dan audio digital dalam satu kabel. Type A berukuran 13,9 x 4,45 mm dengan 19 pin.\n- DisplayPort: 20 pin, hanya satu orientasi, kunci friksi. Mendukung banyak monitor (MST).\n- Port DisplayPort bisa menjadi HDMI lewat adaptor pasif, tidak sebaliknya.\n\n## LAN dan audio\n\n- LAN memakai konektor 8P8C yang lazim disebut RJ45: 8 kontak, tab plastik mengunci kabel.\n- Audio memakai jack 3,5 mm. Warna umum: merah muda mikrofon, biru muda line in, hijau muda line out.\n\n## Praktik\n\n- Jika ada kartu grafis terpasang, colok monitor ke port kartu grafis.\n- Cabut kabel dengan menarik colokannya, bukan kabelnya."
+    },
+    {
       "id": "kk-cpu",
       "title": "CPU: otak komputer",
       "scene": "cpu",
