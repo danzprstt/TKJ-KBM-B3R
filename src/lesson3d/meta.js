@@ -417,6 +417,20 @@ export const SCENES = {
     ],
   },
 
+  kerja: {
+    title: "Alur kerja komponen komputer",
+    alt: "Ilustrasi 3D motherboard dengan CPU, RAM, SSD M.2, kartu grafis, chipset, PSU, dan monitor. Titik-titik data bergerak di antara komponen sesuai langkah kerja komputer, dengan meter beban real-time",
+    steps: [
+      { title: "Komponen di motherboard", text: "Semua komponen terpasang di motherboard dan saling terhubung lewat jalur tembaga di papan. Meter di depan menunjukkan beban tiap komponen secara langsung." },
+      { title: "Listrik dari PSU", text: "PSU memberi daya lewat konektor 24-pin untuk papan, RAM, dan chipset, dan lewat 8-pin untuk CPU. Titik oranye adalah aliran listrik." },
+      { title: "Program dimuat", text: "Program tersimpan di SSD. CPU memerintahkan salinannya ke RAM karena RAM jauh lebih cepat. Meter SSD dan RAM naik." },
+      { title: "CPU memproses", text: "CPU mengambil instruksi dan data dari RAM, menghitung, lalu menaruh hasilnya kembali ke RAM. Meter CPU tinggi." },
+      { title: "Tampil di layar", text: "CPU mengirim data gambar ke GPU lewat slot PCIe x16. GPU menggambar dan mengirim hasilnya ke monitor lewat kabel HDMI atau DisplayPort." },
+      { title: "Hasil disimpan", text: "Saat file disimpan, data dikirim dari RAM kembali ke SSD supaya tidak hilang saat komputer mati." },
+      { title: "Perangkat lain", text: "Chipset mengurus perangkat yang lebih lambat: port USB dan drive SATA." },
+    ],
+  },
+
   storage: {
     title: "HDD, SSD SATA, dan SSD M.2",
     alt: "Ilustrasi 3D HDD terbuka dengan piringan dan head, SSD SATA dengan chip NAND, dan SSD M.2 NVMe",

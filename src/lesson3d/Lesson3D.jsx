@@ -28,6 +28,7 @@ const LOADERS = {
   psu: () => import("./scenes/psu.js"),
   laptop: () => import("./scenes/laptop.js"),
   pcie: () => import("./scenes/pcie.js"),
+  kerja: () => import("./scenes/kerja.js"),
   hdd: () => import("./scenes/hdd.js"),
   ssd: () => import("./scenes/ssd.js"),
   gpu: () => import("./scenes/gpu.js"),
