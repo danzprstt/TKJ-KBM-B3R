@@ -152,7 +152,7 @@
       {
         "id": "kk-gpu",
         "title": "Kartu grafis (GPU)",
-        "content": "Tujuan belajar: menyebut bagian kartu grafis dan sumber dayanya.\n\n## Ringkas\n\nKartu grafis adalah papan sendiri berisi chip GPU, memori video (VRAM), pendingin, dan regulator daya. Kartu ini dipasang di slot PCIe motherboard.\n\n## Bagian utama\n\n- GPU: chip pemroses grafis di tengah papan.\n- VRAM: chip memori khusus (jenis GDDR) di sekeliling GPU, umumnya 2 sampai 24 GB.\n- Pendingin: heatsink, kipas, dan heat pipe tembaga.\n- VRM: regulator tegangan untuk GPU dan memori.\n- Video BIOS: firmware kartu.\n\n## Daya\n\n- Slot PCIe memberi hingga 75 W.\n- Konektor 6-pin memberi 75 W, 8-pin memberi 150 W.\n- Kartu yang rakus daya memakai satu atau lebih konektor tambahan dari PSU.\n\n## Keluaran gambar\n\n- Port HDMI, DisplayPort, DVI, dan USB-C pada braket di belakang casing.\n\n## Grafis terintegrasi atau dedicated\n\n- Terintegrasi: grafis ada di dalam CPU dan memakai RAM sistem.\n- Dedicated: kartu terpisah dengan VRAM, pendingin, dan regulator sendiri.",
+        "content": "Tujuan belajar: menyebut komponen kartu grafis, fungsinya, dan port keluarannya.\n\n## Ringkas\n\nKartu grafis adalah papan sendiri berisi chip GPU, memori video (VRAM), pendingin, dan regulator daya. Kartu ini dipasang di slot PCIe motherboard dan punya port untuk monitor.\n\n## Chip GPU\n\n- Prosesor khusus dengan ratusan sampai ribuan unit hitung paralel (SM di Nvidia, CU di AMD, Xe core di Intel).\n- Punya cache, blok ray tracing, blok AI (tensor), dan blok encode video.\n\n## Memori dan firmware\n\n- VRAM: chip GDDR di sekeliling GPU, umumnya 2 sampai 24 GB. Menyimpan frame buffer, tekstur, dan shader.\n- Video BIOS: program awal berisi timing memori, kecepatan, dan tegangan. Fungsi penuh butuh driver.\n\n## Pendinginan\n\n- Heatsink berisi sirip, heat pipe tembaga, dan kipas.\n- Kartu kelas bawah bisa pasif. Kartu cair memakai water block.\n- Kartu kelas atas memakai dua sampai tiga slot casing.\n\n## Daya\n\n- Slot PCIe memberi hingga 75 W.\n- Konektor 6-pin 75 W dan 8-pin 150 W dari PSU.\n- Regulator daya khusus menstabilkan tegangan GPU dan VRAM.\n\n## Port keluaran\n\n- HDMI dan DisplayPort: video dan audio digital.\n- DVI (digital) dan VGA (analog): ada di kartu lama.\n- USB-C: ada di sebagian kartu baru.\n\n## Hubungan antar kartu\n\n- Konektor bridge (SLI, NVLink, CrossFire) menghubungkan dua kartu yang sama.",
         "scene": "gpu",
         "sources": [
           {
@@ -160,8 +160,12 @@
             "url": "https://en.wikipedia.org/wiki/Graphics_card"
           },
           {
-            "title": "PCI Express (Wikipedia)",
-            "url": "https://en.wikipedia.org/wiki/PCI_Express"
+            "title": "Graphics processing unit (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Graphics_processing_unit"
+          },
+          {
+            "title": "DisplayPort (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/DisplayPort"
           }
         ]
       },
@@ -232,12 +236,16 @@
       {
         "id": "kk-post",
         "title": "BIOS/UEFI dan POST",
-        "content": "Tujuan belajar: menjelaskan apa yang terjadi saat komputer dinyalakan.\n\n## Ringkas\n\nBegitu dinyalakan, firmware (BIOS atau UEFI) menjalankan POST untuk memeriksa perangkat keras, lalu memuat sistem operasi.\n\n## Urutan menyalakan\n\n1. Tombol power ditekan, PSU memberi daya.\n2. Firmware menjalankan POST: cek CPU, isi BIOS, dan memori.\n3. Jika POST berhasil, bootloader memuat sistem operasi dari penyimpanan.\n\n## Tanda kesalahan\n\n- Satu bip pendek umumnya berarti normal.\n- Bip berulang atau tidak ada bip bisa menunjuk ke RAM, PSU, atau papan. Arti kode berbeda tiap vendor.\n\n## Saat pertama menyala\n\n- Pastikan kipas CPU langsung berputar.\n- Jika tidak menampilkan apa pun, periksa ulang RAM, kabel daya CPU, dan kartu grafis.",
+        "content": "Tujuan belajar: menjelaskan urutan dari menekan tombol power sampai sistem operasi berjalan, dan membaca tanda kesalahan POST.\n\n## Ringkas\n\nSaat dinyalakan, CPU mengeksekusi firmware (BIOS atau UEFI) dari chip flash. Firmware menjalankan POST untuk memeriksa perangkat keras, memilih perangkat boot, lalu bootloader memuat sistem operasi.\n\n## Urutan menyalakan\n\n1. Tombol power ditekan, PSU menyalakan papan.\n2. CPU di-reset dan mulai dari alamat tetap (reset vector) yang menunjuk ke firmware.\n3. Firmware dibaca dari chip flash di motherboard.\n4. POST memeriksa komponen dan menginisialisasi perangkat.\n5. Firmware memilih perangkat boot dari urutan yang diatur.\n6. Bootloader memuat kernel sistem operasi ke RAM.\n\n## Yang diperiksa POST\n\n- Register CPU dan integritas kode firmware.\n- Timer, DMA, dan interrupt controller.\n- Ukuran dan integritas RAM. Komputer modern sering melewati uji RAM penuh kecuali diaktifkan di setup.\n- Kartu grafis dan perangkat lain lewat option ROM masing-masing.\n\n## Tanda kesalahan\n\n- Satu bip pendek umumnya berarti POST normal.\n- Tanpa bip bisa menunjuk ke PSU, papan, CPU, atau speaker.\n- Arti kode bip berbeda tiap vendor. POST card menampilkan kode dari port 0x80.\n\n## BIOS dan UEFI\n\n- BIOS memuat MBR (berakhiran 55 AA) ke alamat 7C00h, lalu bootloader berlanjut.\n- UEFI memuat aplikasi EFI langsung dari partisi ESP.\n\n## Saat pertama menyala\n\n- Pastikan kipas CPU langsung berputar.\n- Jika tidak menampilkan apa pun, periksa ulang RAM, kabel daya CPU, dan kartu grafis.",
         "scene": "post",
         "sources": [
           {
             "title": "Power-on self-test (Wikipedia)",
-            "url": "https://en.wikipedia.org/wiki/BIOS_POST"
+            "url": "https://en.wikipedia.org/wiki/Power-on_self-test"
+          },
+          {
+            "title": "Booting (Wikipedia)",
+            "url": "https://en.wikipedia.org/wiki/Booting"
           },
           {
             "title": "How To Assemble A Desktop PC: Assembly (Wikibooks)",
